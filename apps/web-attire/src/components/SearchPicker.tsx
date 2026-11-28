@@ -23,6 +23,12 @@ function dl(a: string, b: string): number {
   return d[m][n];
 }
 
+/** True for a field or button the shopper moved on to (input, select, textarea, button, link, editable text, or anything in the Tab order). A tap on an empty part of the page
+ *  can move focus to a container such as <main tabIndex={-1}> (the skip-link target): that is NOT moving on, so it must not close a list. */
+export const isField = (el: EventTarget | null): boolean =>
+  el instanceof HTMLElement && el !== document.body &&
+  (el.matches('input:not([type="hidden"]), select, textarea, button, a[href], [contenteditable=""], [contenteditable="true"]') || el.tabIndex >= 0);
+
 export function searchList(items: string[], query: string, popular: string[] | undefined, aliases: Record<string, string> | undefined, rank?: string[], keepOrder?: boolean): string[] {
   const q = norm(query);
   const az = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" });
@@ -90,12 +96,13 @@ export function SearchPicker({
   useEffect(() => {
     // The list closes (and the text is checked) only when ANOTHER field gets focus (the shopper moved on to the next box, a button, Tab). Taps on empty parts of the page,
     // scrolling the page or the list, and the phone keyboard closing never hide it (owner rule: no random touch closes the list).
-    const moved = (e: FocusEvent) => { if (!boxRef.current?.contains(e.target as Node)) leaveRef.current(); };
+    const moved = (e: FocusEvent) => { if (isField(e.target) && !boxRef.current?.contains(e.target as Node)) leaveRef.current(); };
     document.addEventListener("focusin", moved);
     return () => document.removeEventListener("focusin", moved);
   }, []);
   useEffect(() => { document.getElementById(`${id}-o${hi}`)?.scrollIntoView({ block: "nearest" }); }, [hi, id]);
 
+  // preventDefault on the option's click: the box sits inside a <label>, whose default action would focus the input again and re-open the list right after a pick
   const pick = (v: string) => { onChange(v); setQuery(labelOf(v)); setOpen(false); };
   const type = (raw: string) => {
     const v = latinOnly(raw);                                          // English letters only: Urdu and other scripts are dropped
@@ -137,7 +144,7 @@ export function SearchPicker({
           {!query.trim() && <li role="presentation" className="px-4 pb-1 pt-3 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted">{hint(rows.length - (extra ? 1 : 0), items.length)}</li>}
           {noHits && <li role="presentation" className="px-4 py-4 text-sm text-muted">{noMatch(query)}</li>}
           {rows.map((c, i) => (
-            <li key={c} id={`${id}-o${i}`} role="option" aria-selected={c === value} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(c)} onMouseMove={() => setHi(i)}
+            <li key={c} id={`${id}-o${i}`} role="option" aria-selected={c === value} onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.preventDefault(); pick(c); }} onMouseMove={() => setHi(i)}
               className={`flex min-h-11 cursor-pointer items-center px-4 py-2.5 text-base sm:text-sm ${extra && c === extra.value ? "border-t border-line text-muted italic " : ""}${i === hi ? "bg-accent/15 text-accent" : extra && c === extra.value ? "" : "text-fg"} ${c === value ? "font-semibold" : ""}`}>
               {labelOf(c)}
             </li>
