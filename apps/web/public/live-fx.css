@@ -40,3 +40,47 @@ header details nav a, header details nav button, header details summary { -webki
   main .grid.grid-cols-2.gap-x-4.gap-y-8 article > a > div:last-child { padding: .35rem .3rem; }
   main .grid.grid-cols-2.gap-x-4.gap-y-8 article > a p:last-child { margin-top: 0; font-size: .58rem; letter-spacing: .06em; line-height: 1.15; overflow-wrap: anywhere; }
 }
+
+/* ---- Product cards in the same design as the other AVERIXA shops (their "catalog" card: square photo on a light tile, round cart button on the photo corner,
+   centred brand / title / price, stock label, full-width View Details button), in averixa.pk's own colours (gold --brand / --accent on the black theme).
+   Copied from apps/web-electronics/src/app/globals.css ([data-card="catalog"] rules, owner request 2026-11-29); applies to every card on home, collections and product pages. ---- */
+html .tilt { transform: none !important; }
+html .pcard { display: flex; flex-direction: column; padding: 8px; border-radius: 10px; box-shadow: none; text-align: center; }
+html .pcard:hover, html .pcard:has(.pcard-stage):hover { border-color: rgb(var(--accent) / .7) !important; box-shadow: none !important; transform: none; }
+html .pcard::before, html .pcard::after, html .pcard-img::after { display: none !important; }
+html .pcard-img { aspect-ratio: 1 / 1 !important; border-radius: 6px; }
+html .pcard-stage { background: #f7f7f7 !important; background-image: none !important; animation: none !important; }
+html .pcard-stage::before, html .pcard-stage::after { display: none !important; }
+html .pcard-ring, html .pcard-shadow { display: none !important; }
+html .pcard-disc, html .pcard:hover .pcard-disc { position: absolute !important; inset: 0 !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; aspect-ratio: auto !important; transform: none !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+html .pcard-disc .pcard-photo { object-fit: contain !important; padding: 0 !important; mix-blend-mode: multiply !important; filter: none !important; }
+html .pcard:hover .pcard-disc .pcard-photo { transform: scale(1.03) !important; }
+html .pcard > div:last-child { display: flex; flex: 1; flex-direction: column; align-items: center; padding: .7rem .15rem .15rem; }
+html .pcard .eyebrow { color: rgb(var(--muted)) !important; font-weight: 500; letter-spacing: .08em; }
+html .pcard h3 { font-weight: 700; letter-spacing: 0; font-size: .8rem; }
+html .pcard > div:last-child > div:first-of-type { margin-top: auto; padding-top: .4rem; }
+html .pcard > div:last-child .font-semibold { font-size: 1.02rem; font-weight: 700; color: rgb(var(--brand)); }
+html .pcard > div:last-child .flex { justify-content: center; }
+html .pcard > div:last-child > .mt-2::after { content: "In Stock"; display: inline-block; margin-top: .5rem; padding: .15rem .8rem; border-radius: 9999px; background: rgb(var(--accent) / .12); color: rgb(var(--accent)); font-size: .7rem; font-weight: 600; }
+html .pcard[data-stock="out"] > div:last-child > .mt-2::after, html .pcard:has(span.backdrop-blur.inset-x-0) > div:last-child > .mt-2::after { content: "Out of stock"; background: rgb(var(--line)); color: rgb(var(--muted)); }
+html .pcard > div:last-child::after { content: "View Details"; display: block; width: 100%; margin-top: .7rem; padding: .62rem 0; text-align: center; border-radius: 8px; background: rgb(var(--brand)); color: rgb(var(--on-brand)); font-size: .8rem; font-weight: 600; transition: filter .2s; }
+html .pcard:hover > div:last-child::after { filter: brightness(1.1); }
+html .card-add-bar { display: flex !important; position: absolute !important; inset: auto !important; top: 8px !important; right: 8px !important; z-index: 10; width: auto !important; height: auto !important; opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+html .card-add-bar > div { display: contents; }
+html .cbtn-qty, html .cbtn-lbl { display: none !important; }
+html .card-add-bar:has(.cbtn-add) .cbtn-view { display: none !important; }
+html .cbtn-add, html .cbtn-view { display: grid !important; place-items: center; width: 34px !important; height: 34px !important; min-width: 0; padding: 0 !important; border: 1px solid rgb(var(--line)) !important; border-radius: 9999px !important; background: #fff !important; color: rgb(var(--brand)) !important; font-size: 0 !important; box-shadow: 0 2px 8px rgb(0 0 0 / .14); cursor: pointer; transition: transform .15s, background .15s; }
+html .cbtn-add::before, html .cbtn-view::before { display: none !important; }
+html .cbtn-add svg, html .cbtn-view svg { width: 16px !important; height: 16px !important; }
+html .cbtn-add:hover, html .cbtn-view:hover { transform: scale(1.08); }
+html .cbtn-add.is-done { background: rgb(var(--brand)) !important; color: rgb(var(--on-brand)) !important; }
+/* rows of cards: every card in a row as tall as the tallest, so the View Details buttons line up */
+div.snap-x > .w-56.snap-start > .tilt, div.snap-x > .w-56.snap-start > .tilt > div, div.snap-x > .w-56.snap-start a.pcard { height: 100%; }
+@media (max-width: 639px) {
+  div.snap-x > .w-56.snap-start .pcard { padding: 5px; }
+  div.snap-x > .w-56.snap-start .pcard > div:last-child > .mt-2::after { font-size: .55rem; padding: .1rem .5rem; margin-top: .35rem; }
+  div.snap-x > .w-56.snap-start .pcard > div:last-child::after { font-size: .62rem; padding: .45rem 0; margin-top: .5rem; border-radius: 6px; }
+  div.snap-x > .w-56.snap-start .cbtn-add, div.snap-x > .w-56.snap-start .cbtn-view { width: 28px !important; height: 28px !important; }
+  div.snap-x > .w-56.snap-start .card-add-bar { top: 5px !important; right: 5px !important; }
+  div.snap-x > .w-56.snap-start .pcard h3 + div p { min-height: 2.1rem; align-content: flex-start; justify-content: center; }   /* price + old price always take two lines, so every View Details button sits at the same height */
+}
