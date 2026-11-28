@@ -222,12 +222,20 @@ export function Header({ categories, brand, cta, hints }: { categories: Category
     return () => { el.style.overflow = prev; document.body.style.overflow = ""; };
   }, [menuOpen]);
 
-  // Mini-header behaviour: slide away while scrolling down, return on any scroll up.
+  // Mini-header behaviour: slide away while scrolling down, come back when scrolling up. It only flips after a steady run in one direction (24 px down / 48 px up):
+  // phones send many tiny scroll steps (slow scrolls, the end of a fling, the browser bar resizing), and reacting to each one made the header jump up and down.
+  const travel = useRef(0);
   useEffect(() => {
     const onScroll = () => {
-      const y = scrollY;
-      setHidden(y > 160 && y > last.current + 4);
-      if (Math.abs(y - last.current) > 4) last.current = y;
+      const y = Math.max(0, scrollY);
+      const d = y - last.current;
+      last.current = y;
+      if (y <= 160) { travel.current = 0; setHidden(false); return; }
+      if (d === 0) return;
+      if ((d > 0) !== (travel.current > 0)) travel.current = 0;          // direction changed: start counting again
+      travel.current += d;
+      if (travel.current > 24) setHidden(true);
+      else if (travel.current < -48) setHidden(false);
     };
     addEventListener("scroll", onScroll, { passive: true });
     return () => removeEventListener("scroll", onScroll);
