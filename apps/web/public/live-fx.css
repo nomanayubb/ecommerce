@@ -28,3 +28,15 @@ div:has(> [role="group"][aria-label="Quantity"][data-q="page"]) { padding-right:
 
 /* Phone menu: no blue tap flash from the phone's browser on its lines; the tapped collection gets the AVERIXA gold highlight instead (Header.tsx). */
 header details nav a, header details nav button, header details summary { -webkit-tap-highlight-color: transparent; }
+
+/* Home "Shop all collections" on PHONES only (under 640 px): four tiles per row instead of two. Computers and tablets keep their layout.
+   At this size each tile keeps its picture (square) and name; the "NN · sub menus" line, the corner logo and the sub-menu links under it are hidden (no room). */
+@media (max-width: 639px) {
+  main .grid.grid-cols-2.gap-x-4.gap-y-8 { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: .5rem; row-gap: 1rem; }
+  main .grid.grid-cols-2.gap-x-4.gap-y-8 article > a .card-logo,
+  main .grid.grid-cols-2.gap-x-4.gap-y-8 article > a p:first-child,
+  main .grid.grid-cols-2.gap-x-4.gap-y-8 article > ul { display: none; }
+  main .grid.grid-cols-2.gap-x-4.gap-y-8 article > a img { aspect-ratio: 1 / 1; }
+  main .grid.grid-cols-2.gap-x-4.gap-y-8 article > a > div:last-child { padding: .35rem .3rem; }
+  main .grid.grid-cols-2.gap-x-4.gap-y-8 article > a p:last-child { margin-top: 0; font-size: .58rem; letter-spacing: .06em; line-height: 1.15; overflow-wrap: anywhere; }
+}

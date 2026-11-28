@@ -882,3 +882,7 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 - Owner: on a phone the header moved up and down rapidly while scrolling. Cause (`Header.tsx` hide-on-scroll): every scroll event set `hidden = y > last + 4`; phones send scroll steps of 1-3 px (slow scrolls, end of a fling, 120 Hz screens), so the header flipped on almost every event.
 - Now it flips only after a steady run in one direction: hide after 24 px down, show after 48 px up (counter resets when the direction changes); always shown in the top 160 px.
 - Real-touch test (headless Chrome over CDP, 390x844, 1,800 px slow finger scroll in 2 px steps): live site 519 hide/show flips; this code 1 flip (hidden), and a 120 px scroll up brings it back. Not deployed yet (`deploy/update.ps1 -Apps web`).
+
+## 2026-11-29 averixa.pk home "Shop all collections": four per row on phones (CSS only, live)
+- `apps/web/public/live-fx.css`: under 640 px the home "Shop all collections" grid (`main .grid.grid-cols-2.gap-x-4.gap-y-8`, the only grid with these classes) shows 4 tiles per row (8 px gap), square pictures, name only (the "NN · sub menus" line, corner logo and sub-menu links are hidden at that size). Owner chose this section only (not /collections, not the collection boxes).
+- Pushed with `push-css.ps1 -Apps web`; checked live: phone 375 px 4 per row (right edges 96/184/271/359), names inside their tiles; desktop 1280 px unchanged (4 per row, 297 px tiles, 16 px gap, sub-menu links shown).
