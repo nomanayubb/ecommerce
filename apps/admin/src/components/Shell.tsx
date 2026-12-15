@@ -11,6 +11,7 @@ const NAV: { heading?: string; items: { href: string; label: string }[] }[] = [
   { heading: "Products", items: [{ href: "/products", label: "Products" }, { href: "/collections", label: "Collections" }, { href: "/coupons", label: "Discounts" }, { href: "/bundles", label: "Bundles" }] },
   { heading: "Customers", items: [{ href: "/reviews", label: "Reviews" }, { href: "/questions", label: "Questions" }, { href: "/messages", label: "Messages" }] },
   { heading: "Online store", items: [{ href: "/pages", label: "Pages" }, { href: "/navigation", label: "Navigation" }, { href: "/posts", label: "Blog posts" }, { href: "/recipes", label: "Recipes" }, { href: "/settings", label: "Brand & settings" }] },
+  { heading: "Integrations", items: [{ href: "/apiconfiguration", label: "API Configuration" }] },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {

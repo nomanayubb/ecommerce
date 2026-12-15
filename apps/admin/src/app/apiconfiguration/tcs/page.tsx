@@ -1,0 +1,175 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { api } from "@/lib/api";
+
+interface Account { id: string; name: string; account_no: string; customer_no: string; username: string; client_id: string; cost_center_code: string; has_password: boolean; has_token: boolean; has_client_secret: boolean; from_settings: boolean }
+interface Selection { mode: "all" | "account" | "cost_center"; account: string; cost_center: string }
+interface CostCenter { code: string; name: string }
+type Form = { name: string; account_no: string; customer_no: string; username: string; password: string; bearer_token: string; client_id: string; client_secret: string; cost_center_code: string };
+const EMPTY: Form = { name: "", account_no: "", customer_no: "", username: "", password: "", bearer_token: "", client_id: "", client_secret: "", cost_center_code: "" };
+const input = "w-full rounded border border-line bg-card px-3 py-1.5 text-sm";
+
+export default function TcsDetails() {
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [sel, setSel] = useState<Selection>({ mode: "account", account: "env", cost_center: "" });
+  const [cc, setCc] = useState<Record<string, { items?: CostCenter[]; error?: string; loading?: boolean }>>({});
+  const [editing, setEditing] = useState<string | null>(null); // account id, "new", or null
+  const [form, setForm] = useState<Form>(EMPTY);
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+
+  const load = useCallback(async () => {
+    try {
+      const d = await api<{ accounts: Account[]; selection: Selection }>("/admin/tcs/accounts");
+      setAccounts(d.accounts); setSel(d.selection); setErr("");
+    } catch (e) { setErr((e as Error).message); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const loadCc = useCallback(async (id: string) => {
+    setCc((c) => ({ ...c, [id]: { loading: true } }));
+    try {
+      const d = await api<{ items: CostCenter[] }>(`/admin/tcs/accounts/${id}/cost-centers`);
+      setCc((c) => ({ ...c, [id]: { items: d.items } }));
+    } catch (e) { setCc((c) => ({ ...c, [id]: { error: (e as Error).message } })); }
+  }, []);
+
+  // The cost centre list of the chosen account is needed by the selection box.
+  useEffect(() => { if (sel.mode !== "all" && sel.account && !cc[sel.account]) loadCc(sel.account); }, [sel.mode, sel.account, cc, loadCc]);
+
+  const startEdit = (a: Account | null) => {
+    setMsg("");
+    setEditing(a ? a.id : "new");
+    setForm(a ? { ...EMPTY, name: a.name, account_no: a.account_no, customer_no: a.customer_no, username: a.username, client_id: a.client_id, cost_center_code: a.cost_center_code } : EMPTY);
+  };
+
+  const saveAccount = async () => {
+    setMsg(""); setErr("");
+    try {
+      if (editing === "new") await api("/admin/tcs/accounts", { method: "POST", body: JSON.stringify(form) });
+      else await api(`/admin/tcs/accounts/${editing}`, { method: "PUT", body: JSON.stringify(form) });
+      setEditing(null); setCc({}); setMsg("Saved."); load();
+    } catch (e) { setErr((e as Error).message); }
+  };
+
+  const remove = async (a: Account) => {
+    if (!window.confirm(`Delete the account "${a.name}"? Its saved login is removed from the TCS service.`)) return;
+    try { await api(`/admin/tcs/accounts/${a.id}`, { method: "DELETE", body: "{}" }); setCc({}); setMsg("Deleted."); load(); }
+    catch (e) { setErr((e as Error).message); }
+  };
+
+  const saveSelection = async () => {
+    setMsg(""); setErr("");
+    try {
+      const d = await api<{ selection: Selection }>("/admin/tcs/selection", { method: "PUT", body: JSON.stringify(sel) });
+      setSel(d.selection); setMsg("Selection saved.");
+    } catch (e) { setErr((e as Error).message); }
+  };
+
+  const f = (k: keyof Form, label: string, opts: { secret?: boolean; hint?: string } = {}) => (
+    <label className="block text-xs font-medium text-muted">{label}
+      <input type={opts.secret ? "password" : "text"} autoComplete="off" value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })}
+        placeholder={opts.hint ?? ""} className={`${input} mt-1 font-normal text-fg`} />
+    </label>
+  );
+
+  const nameOf = (id: string) => accounts.find((a) => a.id === id)?.name ?? id;
+  const ccState = sel.account ? cc[sel.account] : undefined;
+
+  return (
+    <div className="max-w-5xl space-y-8">
+      {err && <p className="rounded border border-red-500/40 p-3 text-sm text-red-500">{err}</p>}
+      {msg && <p className="text-sm text-green-600">{msg}</p>}
+
+      <section>
+        <div className="mb-3 flex items-center gap-3">
+          <h2 className="mr-auto text-lg font-semibold">TCS accounts</h2>
+          <button className="btn btn-primary" onClick={() => startEdit(null)}>Add account</button>
+        </div>
+        <div className="overflow-x-auto rounded border border-line">
+          <table className="w-full text-sm">
+            <thead className="bg-card text-left text-xs uppercase tracking-wider text-muted">
+              <tr><th className="p-3">Name</th><th className="p-3">Account no</th><th className="p-3">Customer no</th><th className="p-3">Login</th><th className="p-3">Cost centres</th><th className="p-3" /></tr>
+            </thead>
+            <tbody>
+              {accounts.map((a) => (
+                <tr key={a.id} className="border-t border-line align-top">
+                  <td className="p-3 font-medium">{a.name}{a.from_settings && <span className="ml-2 rounded bg-line/60 px-1.5 py-0.5 text-[0.65rem] font-normal text-muted">server settings</span>}</td>
+                  <td className="p-3">{a.account_no || "-"}</td>
+                  <td className="p-3">{a.customer_no || "-"}</td>
+                  <td className="p-3 text-xs text-muted">{a.username || "no username"} · password {a.has_password ? "set" : "not set"} · token {a.has_token ? "set" : "not set"}</td>
+                  <td className="p-3 text-xs">
+                    {cc[a.id]?.loading && "loading..."}
+                    {cc[a.id]?.error && <span className="text-red-500">{cc[a.id].error}</span>}
+                    {cc[a.id]?.items && (cc[a.id].items!.length ? cc[a.id].items!.map((c) => <div key={c.code}>{c.code}{c.name && c.name !== c.code ? ` · ${c.name}` : ""}</div>) : "none")}
+                    {!cc[a.id] && <button className="underline" onClick={() => loadCc(a.id)}>Load from TCS</button>}
+                  </td>
+                  <td className="p-3 text-right text-xs">
+                    {!a.from_settings && <><button className="underline" onClick={() => startEdit(a)}>Edit</button> · <button className="text-red-500 underline" onClick={() => remove(a)}>Delete</button></>}
+                  </td>
+                </tr>
+              ))}
+              {accounts.length === 0 && !err && <tr><td className="p-3 text-muted" colSpan={6}>Loading...</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-2 text-xs text-muted">Account 1 comes from the TCS service settings and is changed there. Saved passwords and tokens are never shown again; leave a field empty when editing to keep the saved one.</p>
+      </section>
+
+      {editing && (
+        <section className="rounded border border-line p-4">
+          <h2 className="mb-3 text-lg font-semibold">{editing === "new" ? "New account" : "Edit account"}</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {f("name", "Name (shown in lists)")}
+            {f("account_no", "Account number")}
+            {f("customer_no", "Customer number")}
+            {f("cost_center_code", "Default cost centre code")}
+            {f("username", "E-com username")}
+            {f("password", "E-com password", { secret: true, hint: editing !== "new" ? "unchanged" : "" })}
+            {f("bearer_token", "Bearer token", { secret: true, hint: editing !== "new" ? "unchanged" : "" })}
+            {f("client_id", "Client id (only if no bearer token)")}
+            {f("client_secret", "Client secret (only if no bearer token)", { secret: true, hint: editing !== "new" ? "unchanged" : "" })}
+          </div>
+          <div className="mt-4 flex gap-2">
+            <button className="btn btn-primary" onClick={saveAccount}>Save account</button>
+            <button className="btn btn-ghost" onClick={() => setEditing(null)}>Cancel</button>
+          </div>
+        </section>
+      )}
+
+      <section className="rounded border border-line p-4">
+        <h2 className="mb-1 text-lg font-semibold">Which accounts and cost centres to show</h2>
+        <p className="mb-3 text-xs text-muted">Pick what the TCS service should work with. The report, payout and profit pages will follow this choice in the next step; until then they keep showing Account 1 as before.</p>
+        <div className="space-y-2 text-sm">
+          {([["all", "All accounts, all their cost centres together"], ["account", "One account, all its cost centres"], ["cost_center", "One cost centre of one account"]] as const).map(([m, label]) => (
+            <label key={m} className="flex items-center gap-2"><input type="radio" checked={sel.mode === m} onChange={() => setSel({ ...sel, mode: m, account: m === "all" ? "" : sel.account || accounts[0]?.id || "env" })} />{label}</label>
+          ))}
+        </div>
+        {sel.mode !== "all" && (
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="block text-xs font-medium text-muted">Account
+              <select className={`${input} mt-1 font-normal text-fg`} value={sel.account} onChange={(e) => setSel({ ...sel, account: e.target.value, cost_center: "" })}>
+                {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+              </select>
+            </label>
+            {sel.mode === "cost_center" && (
+              <label className="block text-xs font-medium text-muted">Cost centre
+                <select className={`${input} mt-1 font-normal text-fg`} value={sel.cost_center} onChange={(e) => setSel({ ...sel, cost_center: e.target.value })}>
+                  <option value="">Choose...</option>
+                  {(ccState?.items ?? []).map((c) => <option key={c.code} value={c.code}>{c.code}{c.name && c.name !== c.code ? ` · ${c.name}` : ""}</option>)}
+                </select>
+                {ccState?.loading && <span className="font-normal">loading...</span>}
+                {ccState?.error && <span className="font-normal text-red-500">{ccState.error}</span>}
+              </label>
+            )}
+          </div>
+        )}
+        <div className="mt-4 flex items-center gap-3">
+          <button className="btn btn-primary" onClick={saveSelection}>Save selection</button>
+          <span className="text-xs text-muted">Now: {sel.mode === "all" ? "all accounts, all cost centres" : sel.mode === "account" ? `${nameOf(sel.account)}, all cost centres` : `${nameOf(sel.account)}, cost centre ${sel.cost_center}`}</span>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -11,6 +11,7 @@ import { contentAdminRoutes } from "./content.js";
 import { collectionAdminRoutes } from "./collections.js";
 import { uploadAdminRoutes } from "./uploads.js";
 import { importAdminRoutes } from "./importProducts.js";
+import { tcsAdminRoutes } from "./tcs.js";
 
 const STAFF = new Set(["SUPER_ADMIN", "ADMIN", "WAREHOUSE"]);
 
@@ -61,6 +62,7 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
   await app.register(collectionAdminRoutes);
   await app.register(uploadAdminRoutes);
   await app.register(importAdminRoutes);
+  await app.register(tcsAdminRoutes);
 
   app.post("/products", { preHandler: adminOnly }, async (req, reply) => {
     const b = productSchema.parse(req.body);
