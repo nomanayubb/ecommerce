@@ -18,6 +18,14 @@ export default function TcsDetails() {
   const [form, setForm] = useState<Form>(EMPTY);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
+  // "dashboard" = the TCS service's own pages (report, orders, payout, profit, tools) inside this page; "accounts" = settings below.
+  const [view, setView] = useState<"dashboard" | "accounts">("dashboard");
+  const [dashUrl, setDashUrl] = useState("");
+  useEffect(() => { try { if (localStorage.getItem("tcs_view") === "accounts") setView("accounts"); } catch {} }, []);
+  useEffect(() => {
+    try { localStorage.setItem("tcs_view", view); } catch {}
+    if (view === "dashboard" && !dashUrl) api<{ url: string }>("/admin/tcs/embed").then((d) => setDashUrl(d.url)).catch((e) => setErr((e as Error).message));
+  }, [view, dashUrl]);
 
   const load = useCallback(async () => {
     try {
@@ -77,8 +85,27 @@ export default function TcsDetails() {
   const nameOf = (id: string) => accounts.find((a) => a.id === id)?.name ?? id;
   const ccState = sel.account ? cc[sel.account] : undefined;
 
+  const toggle = (
+    <div className="mb-4 flex gap-2 text-sm">
+      {(["dashboard", "accounts"] as const).map((v) => (
+        <button key={v} onClick={() => setView(v)} className={`rounded border px-3 py-1.5 ${view === v ? "border-brand bg-brand/15 text-brand" : "border-line text-muted"}`}>{v === "dashboard" ? "Dashboard (report, orders, payout, profit)" : "Accounts & cost centres"}</button>
+      ))}
+    </div>
+  );
+
+  if (view === "dashboard") {
+    return (
+      <div>
+        {toggle}
+        {err && <p className="mb-3 rounded border border-red-500/40 p-3 text-sm text-red-500">{err}</p>}
+        {dashUrl && <iframe src={dashUrl} title="TCS dashboard" className="h-[calc(100vh-11rem)] w-full rounded border border-line bg-white" />}
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-5xl space-y-8">
+      {toggle}
       {err && <p className="rounded border border-red-500/40 p-3 text-sm text-red-500">{err}</p>}
       {msg && <p className="text-sm text-green-600">{msg}</p>}
 

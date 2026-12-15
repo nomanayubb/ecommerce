@@ -38,6 +38,10 @@ export const tcsAdminRoutes: FastifyPluginAsync = async (app) => {
     return reply.status(r.status).send(r.data);
   };
 
+  // Address of the TCS service's own pages (report, orders, payout, profit, tools), shown inside the admin page.
+  // Only a signed-in staff member gets it: the pages need the report page key.
+  app.get("/tcs/embed", async () => ({ url: `${serviceUrl()}/report?key=${encodeURIComponent(serviceKey())}` }));
+
   app.get("/tcs/accounts", async (_req, reply) => send(reply, "GET", "/api/tcs-accounts"));
   app.post("/tcs/accounts", async (req, reply) => send(reply, "POST", "/api/tcs-accounts", req.body ?? {}));
   app.put<{ Params: { id: string } }>("/tcs/accounts/:id", async (req, reply) => {
