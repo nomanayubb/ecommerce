@@ -5,7 +5,7 @@ import { RecipeCard } from "@/components/RecipeBits";
 import { RecipeFinder } from "@/components/RecipeFinder";
 import { currentSeason, getRecipes } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Recipes", description: "Recipes with ingredients you can add to your bag in one tap." };
+export const metadata: Metadata = { title: "Recipes", description: "Recipes with ingredients you can add to your bag in one tap.", alternates: { canonical: "/recipes" } };
 type SP = Record<string, string | undefined>;
 const SEASONS = ["spring", "summer", "autumn", "winter", "ramadan", "eid"];
 

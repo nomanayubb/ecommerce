@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getBundles } from "@/lib/content";
 import { pkr } from "@/lib/api";
 
-export const metadata: Metadata = { title: "Curated sets", description: "Hand-picked sets of products that work well together." };
+export const metadata: Metadata = { title: "Curated sets", description: "Hand-picked sets of products that work well together.", alternates: { canonical: "/bundles" } };
 
 export default async function Bundles() {
   const bundles = await getBundles();

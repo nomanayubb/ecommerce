@@ -893,3 +893,8 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 - `apps/web/src/components/ProductCard.tsx`: `data-stock="in|out"` on the card link, like the forks (needs `update.ps1 -Apps web`; until then the CSS uses the Sold out strip).
 - Checked live: home rows on a 375 px phone (3 cards inside the screen, equal heights, buttons aligned in all four rows), /collections/cosmetics on phone (2 per row, nothing overflowing) and on 1280 px (3 per row, all 312x495). A sold-out card was not found on those pages, so the "Out of stock" label is not seen yet.
 - `CLAUDE.md`: the old "resting look must match b8740c9" card rule replaced by this.
+
+## 2026-12-17 Google indexing: tags in <head>, filter URLs not crawled (all six shops, not deployed)
+- Cause of Search Console 'Duplicate without user-selected canonical': Next streamed title/description/canonical into <body> for Googlebot. `htmlLimitedBots: /.*/` in every shop's next.config.mjs keeps them in <head>.
+- Canonical added to home, recipes, blog, bundles, guides, quiz. robots.txt disallows `?sort=` and `?brand=` URLs.
+- Checked with a local production build of the main shop (head tags and robots.txt); shared first load 104 kB. NOT deployed.

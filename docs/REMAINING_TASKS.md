@@ -66,3 +66,8 @@ _Last updated: 2026-11-07. Update after every task (see `.claude/rules/workflow.
 Roughly 15 partially done (see CHANGELOG). Full spec is the user's original PRD; summary of deviations is in `docs/SPEC_NOTES.md`.
 
 - (done 2026-10-08, batch 2) Theme swappable via settings; remaining swappability gaps are listed in `docs/NEW_PROJECT_GUIDE.md`.
+
+## Google indexing (2026-12-17)
+- [ ] Deploy the head-tags / canonical / robots fix and the city search fix to the six shops (needs the owner's OK; deploy from a clean copy of HEAD, not a tree with another session's uncommitted work).
+- [ ] Real product descriptions; Google Merchant Center product feed.
+- [ ] After deploy, check 'Soft 404' and 'Blocked by robots.txt' examples in Search Console.

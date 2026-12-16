@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PanIcon, ThermometerIcon, WhiskIcon, MeasureIcon } from "@/components/icons/set";
 
-export const metadata: Metadata = { title: "Kitchen guides", description: "Cookware materials compared, temperature charts, recipes and a planner." };
+export const metadata: Metadata = { title: "Kitchen guides", description: "Cookware materials compared, temperature charts, recipes and a planner.", alternates: { canonical: "/guides" } };
 
 const GUIDES = [
   { href: "/guides/materials", icon: PanIcon, title: "Compare cookware materials", text: "Stainless, cast iron, non-stick, copper and more, side by side." },

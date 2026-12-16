@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getPosts } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Journal", description: "Articles, guides and news." };
+export const metadata: Metadata = { title: "Journal", description: "Articles, guides and news.", alternates: { canonical: "/blog" } };
 type SP = Record<string, string | undefined>;
 const date = (d: string | null) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
 

@@ -8,7 +8,7 @@ const load = () => api<PageData>("/templates?key=home").catch(() => null);
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = await load();
-  return p?.seo?.title || p?.seo?.description ? { title: p.seo.title || undefined, description: p.seo.description || undefined } : {};
+  return { alternates: { canonical: "/" }, ...(p?.seo?.title || p?.seo?.description ? { title: p.seo.title || undefined, description: p.seo.description || undefined } : {}) };
 }
 
 /** The home page is a list of sections edited in the admin (Pages > Home). */

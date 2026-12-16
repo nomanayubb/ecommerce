@@ -3,7 +3,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Quiz } from "@/components/Quiz";
 import { api, type CategoryNode } from "@/lib/api";
 
-export const metadata: Metadata = { title: "Find your match", description: "A short quiz that picks products for you." };
+export const metadata: Metadata = { title: "Find your match", description: "A short quiz that picks products for you.", alternates: { canonical: "/quiz" } };
 
 export default async function QuizPage() {
   const [tree, facets] = await Promise.all([
