@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
 interface Account { id: string; name: string; account_no: string; customer_no: string; username: string; client_id: string; cost_center_code: string; envio_username?: string; has_envio_password?: boolean; has_password: boolean; has_token: boolean; has_client_secret: boolean; from_settings: boolean }
-interface Selection { mode: "all" | "account" | "cost_center"; account: string; cost_center: string }
+interface Selection { mode: "all" | "account" | "cost_center" | "custom"; account: string; cost_center: string; accounts?: string[]; cost_centers?: Record<string, string[]> }
 interface CostCenter { code: string; name: string }
 type Form = { name: string; account_no: string; customer_no: string; username: string; password: string; bearer_token: string; client_id: string; client_secret: string; cost_center_code: string; envio_username: string; envio_password: string };
 const EMPTY: Form = { name: "", account_no: "", customer_no: "", username: "", password: "", bearer_token: "", client_id: "", client_secret: "", cost_center_code: "", envio_username: "", envio_password: "" };
@@ -45,6 +45,18 @@ export default function TcsDetails() {
 
   // The cost centre list of the chosen account is needed by the selection box.
   useEffect(() => { if (sel.mode !== "all" && sel.account && !cc[sel.account]) loadCc(sel.account); }, [sel.mode, sel.account, cc, loadCc]);
+  // "Choose myself": the cost centres of every ticked account are listed under it.
+  useEffect(() => { if (sel.mode === "custom") (sel.accounts ?? []).forEach((id) => { if (!cc[id]) loadCc(id); }); }, [sel.mode, sel.accounts, cc, loadCc]);
+  const tickAccount = (id: string, on: boolean) => {
+    const cur = sel.accounts ?? [];
+    const accs = on ? [...cur, id] : cur.filter((x) => x !== id);
+    const ccs = { ...(sel.cost_centers ?? {}) }; if (!on) delete ccs[id];
+    setSel({ ...sel, accounts: accs, cost_centers: ccs });
+  };
+  const tickCc = (id: string, code: string, on: boolean) => {
+    const cur = (sel.cost_centers ?? {})[id] ?? [];
+    setSel({ ...sel, cost_centers: { ...(sel.cost_centers ?? {}), [id]: on ? [...cur, code] : cur.filter((x) => x !== code) } });
+  };
 
   const startEdit = (a: Account | null) => {
     setMsg("");
@@ -169,13 +181,40 @@ export default function TcsDetails() {
 
       <section className="rounded border border-line p-4">
         <h2 className="mb-1 text-lg font-semibold">Which accounts and cost centres to show</h2>
-        <p className="mb-3 text-xs text-muted">Pick what the TCS service should work with. The report, payout and profit pages will follow this choice in the next step; until then they keep showing Account 1 as before.</p>
+        <p className="mb-3 text-xs text-muted">Pick what the TCS service should work with. The report, payout, statement and live tables follow the accounts you pick. Ticking cost centres is saved too; the numbers are not yet cut down to those cost centres (a whole account is shown).</p>
         <div className="space-y-2 text-sm">
-          {([["all", "All accounts, all their cost centres together"], ["account", "One account, all its cost centres"], ["cost_center", "One cost centre of one account"]] as const).map(([m, label]) => (
-            <label key={m} className="flex items-center gap-2"><input type="radio" checked={sel.mode === m} onChange={() => setSel({ ...sel, mode: m, account: m === "all" ? "" : sel.account || accounts[0]?.id || "env" })} />{label}</label>
+          {([["all", "All accounts, all their cost centres together"], ["account", "One account, all its cost centres"], ["cost_center", "One cost centre of one account"], ["custom", "Choose myself: any accounts, and any cost centres of each"]] as const).map(([m, label]) => (
+            <label key={m} className="flex items-center gap-2"><input type="radio" checked={sel.mode === m} onChange={() => setSel({ ...sel, mode: m, account: m === "all" || m === "custom" ? "" : sel.account || accounts[0]?.id || "env", accounts: m === "custom" ? (sel.accounts?.length ? sel.accounts : ["env"]) : sel.accounts, cost_centers: sel.cost_centers ?? {} })} />{label}</label>
           ))}
         </div>
-        {sel.mode !== "all" && (
+        {sel.mode === "custom" && (
+          <div className="mt-3 space-y-3 text-sm">
+            {accounts.map((a) => {
+              const on = (sel.accounts ?? []).includes(a.id);
+              const st = cc[a.id];
+              const chosen = (sel.cost_centers ?? {})[a.id] ?? [];
+              return (
+                <div key={a.id} className="rounded border border-line p-3">
+                  <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={on} onChange={(e) => tickAccount(a.id, e.target.checked)} />{a.name}{a.account_no ? <span className="text-xs font-normal text-muted"> · {a.account_no}</span> : null}</label>
+                  {on && (
+                    <div className="ml-6 mt-2 text-xs">
+                      {st?.loading && "loading cost centres..."}
+                      {st?.error && <span className="text-red-500">{st.error}</span>}
+                      {st?.items && (st.items.length === 0 ? "no cost centres at TCS" : (
+                        <div className="flex flex-wrap gap-x-4 gap-y-1">
+                          {st.items.map((c) => <label key={c.code} className="flex items-center gap-1"><input type="checkbox" checked={chosen.includes(c.code)} onChange={(e) => tickCc(a.id, c.code, e.target.checked)} />{c.code}{c.name && c.name !== c.code ? ` · ${c.name}` : ""}</label>)}
+                        </div>
+                      ))}
+                      <p className="mt-1 text-muted">{chosen.length ? `Only: ${chosen.join(", ")}` : "No cost centre ticked = all of this account's cost centres."}</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+            <button className="underline text-xs" onClick={() => setCc({})}>Reload cost centres from TCS</button>
+          </div>
+        )}
+        {sel.mode !== "all" && sel.mode !== "custom" && (
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className="block text-xs font-medium text-muted">Account
               <select className={`${input} mt-1 font-normal text-fg`} value={sel.account} onChange={(e) => setSel({ ...sel, account: e.target.value, cost_center: "" })}>
@@ -196,7 +235,7 @@ export default function TcsDetails() {
         )}
         <div className="mt-4 flex items-center gap-3">
           <button className="btn btn-primary" onClick={saveSelection}>Save selection</button>
-          <span className="text-xs text-muted">Now: {sel.mode === "all" ? "all accounts, all cost centres" : sel.mode === "account" ? `${nameOf(sel.account)}, all cost centres` : `${nameOf(sel.account)}, cost centre ${sel.cost_center}`}</span>
+          <span className="text-xs text-muted">Now: {sel.mode === "all" ? "all accounts, all cost centres" : sel.mode === "custom" ? `${(sel.accounts ?? []).map((id) => nameOf(id) + ((sel.cost_centers ?? {})[id]?.length ? ` (${(sel.cost_centers ?? {})[id].join(", ")})` : "")).join(" + ") || "nothing ticked"}` : sel.mode === "account" ? `${nameOf(sel.account)}, all cost centres` : `${nameOf(sel.account)}, cost centre ${sel.cost_center}`}</span>
         </div>
       </section>
     </div>
