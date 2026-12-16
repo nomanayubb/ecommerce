@@ -55,6 +55,8 @@ for (const s of stores) {
   caddy.push(`${apiHost(s)} {\n  encode zstd gzip\n  reverse_proxy 127.0.0.1:${s.apiPort}\n}\n`);
 }
 caddy.push(`${adminHost} {\n  import common\n  reverse_proxy 127.0.0.1:3001\n}\n`);
+// TCS report service (its own app, docker on this server, listens on 127.0.0.1:8000). Slow first report: allow 120 s.
+caddy.push(`tcs.${domain} {\n  encode gzip\n  reverse_proxy 127.0.0.1:8000 {\n    transport http {\n      response_header_timeout 120s\n    }\n  }\n}\n`);
 fs.writeFileSync(path.join(OUT, "Caddyfile"), caddy.join("\n"));
 
 // ---- pm2

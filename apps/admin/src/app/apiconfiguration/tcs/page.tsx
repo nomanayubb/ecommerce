@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
-interface Account { id: string; name: string; account_no: string; customer_no: string; username: string; client_id: string; cost_center_code: string; has_password: boolean; has_token: boolean; has_client_secret: boolean; from_settings: boolean }
+interface Account { id: string; name: string; account_no: string; customer_no: string; username: string; client_id: string; cost_center_code: string; envio_username?: string; has_envio_password?: boolean; has_password: boolean; has_token: boolean; has_client_secret: boolean; from_settings: boolean }
 interface Selection { mode: "all" | "account" | "cost_center"; account: string; cost_center: string }
 interface CostCenter { code: string; name: string }
-type Form = { name: string; account_no: string; customer_no: string; username: string; password: string; bearer_token: string; client_id: string; client_secret: string; cost_center_code: string };
-const EMPTY: Form = { name: "", account_no: "", customer_no: "", username: "", password: "", bearer_token: "", client_id: "", client_secret: "", cost_center_code: "" };
+type Form = { name: string; account_no: string; customer_no: string; username: string; password: string; bearer_token: string; client_id: string; client_secret: string; cost_center_code: string; envio_username: string; envio_password: string };
+const EMPTY: Form = { name: "", account_no: "", customer_no: "", username: "", password: "", bearer_token: "", client_id: "", client_secret: "", cost_center_code: "", envio_username: "", envio_password: "" };
 const input = "w-full rounded border border-line bg-card px-3 py-1.5 text-sm";
 
 export default function TcsDetails() {
@@ -49,7 +49,7 @@ export default function TcsDetails() {
   const startEdit = (a: Account | null) => {
     setMsg("");
     setEditing(a ? a.id : "new");
-    setForm(a ? { ...EMPTY, name: a.name, account_no: a.account_no, customer_no: a.customer_no, username: a.username, client_id: a.client_id, cost_center_code: a.cost_center_code } : EMPTY);
+    setForm(a ? { ...EMPTY, name: a.name, account_no: a.account_no, customer_no: a.customer_no, username: a.username, client_id: a.client_id, cost_center_code: a.cost_center_code, envio_username: a.envio_username ?? "" } : EMPTY);
   };
 
   const saveAccount = async () => {
@@ -125,7 +125,7 @@ export default function TcsDetails() {
                   <td className="p-3 font-medium">{a.name}{a.from_settings && <span className="ml-2 rounded bg-line/60 px-1.5 py-0.5 text-[0.65rem] font-normal text-muted">server settings</span>}</td>
                   <td className="p-3">{a.account_no || "-"}</td>
                   <td className="p-3">{a.customer_no || "-"}</td>
-                  <td className="p-3 text-xs text-muted">{a.username || "no username"} · password {a.has_password ? "set" : "not set"} · token {a.has_token ? "set" : "not set"}</td>
+                  <td className="p-3 text-xs text-muted">{a.username || "no username"} · password {a.has_password ? "set" : "not set"} · token {a.has_token ? "set" : "not set"} · Envio {a.envio_username || "no username"} · password {a.has_envio_password ? "set" : "not set"}</td>
                   <td className="p-3 text-xs">
                     {cc[a.id]?.loading && "loading..."}
                     {cc[a.id]?.error && <span className="text-red-500">{cc[a.id].error}</span>}
@@ -155,6 +155,8 @@ export default function TcsDetails() {
             {f("username", "E-com username")}
             {f("password", "E-com password", { secret: true, hint: editing !== "new" ? "unchanged" : "" })}
             {f("bearer_token", "Bearer token", { secret: true, hint: editing !== "new" ? "unchanged" : "" })}
+            {f("envio_username", "Envio portal username")}
+            {f("envio_password", "Envio portal password", { secret: true, hint: editing !== "new" ? "unchanged" : "" })}
             {f("client_id", "Client id (only if no bearer token)")}
             {f("client_secret", "Client secret (only if no bearer token)", { secret: true, hint: editing !== "new" ? "unchanged" : "" })}
           </div>
