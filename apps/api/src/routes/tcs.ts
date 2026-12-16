@@ -21,9 +21,11 @@ async function callService(method: string, path: string, body?: unknown): Promis
       signal: AbortSignal.timeout(70_000),
     });
     const data = await res.json().catch(() => ({}));
-    return { status: res.status === 401 ? 502 : res.status, data: res.status === 401 ? { ok: false, error: "The TCS service refused the key (check TCS_SERVICE_KEY)" } : data };
+    // A 5xx from here would be replaced by Cloudflare's own error page (no CORS headers, the admin only sees "Failed to fetch"),
+    // so the service's own failures (e.g. TCS refusing a login) are passed on as 422 with their message.
+    return { status: res.status === 401 ? 422 : res.status >= 500 ? 422 : res.status, data: res.status === 401 ? { ok: false, error: "The TCS service refused the key (check TCS_SERVICE_KEY)" } : data };
   } catch {
-    return { status: 502, data: { ok: false, error: "The TCS service did not answer" } };
+    return { status: 422, data: { ok: false, error: "The TCS service did not answer" } };
   }
 }
 
