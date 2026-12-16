@@ -898,3 +898,8 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 - Cause of Search Console 'Duplicate without user-selected canonical': Next streamed title/description/canonical into <body> for Googlebot. `htmlLimitedBots: /.*/` in every shop's next.config.mjs keeps them in <head>.
 - Canonical added to home, recipes, blog, bundles, guides, quiz. robots.txt disallows `?sort=` and `?brand=` URLs.
 - Checked with a local production build of the main shop (head tags and robots.txt); shared first load 104 kB. NOT deployed.
+
+## 2026-12-17 Deployed SEO + city search fixes to the six shops; swap bug fixed
+- Deployed `d2b94d0` from a clean `git archive` copy (PowerShell; from Git Bash the wrong tar is picked). Checked live on all six: canonical in <head> on home, /products and one product page; new robots.txt. City search on a phone not tested.
+- averixa.pk was down (502) for about 5.5 minutes: the running server recreated `.next` during the swap and the new build moved inside it. Fixed by hand; `deploy/update.sh` now uses `mv -T` with a retry.
+- `apps/web-attire/next.config.mjs` was never committed (now is). Other web-attire config files and public/ are still untracked.

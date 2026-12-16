@@ -68,6 +68,8 @@ Roughly 15 partially done (see CHANGELOG). Full spec is the user's original PRD;
 - (done 2026-10-08, batch 2) Theme swappable via settings; remaining swappability gaps are listed in `docs/NEW_PROJECT_GUIDE.md`.
 
 ## Google indexing (2026-12-17)
-- [ ] Deploy the head-tags / canonical / robots fix and the city search fix to the six shops (needs the owner's OK; deploy from a clean copy of HEAD, not a tree with another session's uncommitted work).
+- [x] Head-tags / canonical / robots and city search fixes deployed to the six shops (2026-12-17).
 - [ ] Real product descriptions; Google Merchant Center product feed.
 - [ ] After deploy, check 'Soft 404' and 'Blocked by robots.txt' examples in Search Console.
+
+- [ ] Commit the rest of apps/web-attire (package.json, tsconfig, tailwind, postcss, public/) so a clean copy can build it.
