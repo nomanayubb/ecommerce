@@ -7,7 +7,7 @@ import { chooseStore, getScope, getStore, getStores, getToken, setScope, setStor
 import { BrandLogo, useBrand } from "@/lib/brand";
 
 const NAV: { heading?: string; items: { href: string; label: string }[] }[] = [
-  { items: [{ href: "/", label: "Home" }, { href: "/orders", label: "Orders" }] },
+  { items: [{ href: "/", label: "Home" }, { href: "/orders", label: "Orders" }, { href: "/ship-by-tcs", label: "Ship by TCS" }] },
   { heading: "Products", items: [{ href: "/products", label: "Products" }, { href: "/collections", label: "Collections" }, { href: "/coupons", label: "Discounts" }, { href: "/bundles", label: "Bundles" }] },
   { heading: "Customers", items: [{ href: "/reviews", label: "Reviews" }, { href: "/questions", label: "Questions" }, { href: "/messages", label: "Messages" }] },
   { heading: "Online store", items: [{ href: "/pages", label: "Pages" }, { href: "/navigation", label: "Navigation" }, { href: "/posts", label: "Blog posts" }, { href: "/recipes", label: "Recipes" }, { href: "/settings", label: "Brand & settings" }] },

@@ -19,12 +19,12 @@ export default function TcsDetails() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   // "dashboard" = the TCS service's own pages (report, orders, payout, profit, tools) inside this page; "accounts" = settings below.
-  const [view, setView] = useState<"dashboard" | "accounts">("dashboard");
+  const [view, setView] = useState<"dashboard" | "booked" | "generate" | "accounts">("dashboard");
   const [dashUrl, setDashUrl] = useState("");
-  useEffect(() => { try { if (localStorage.getItem("tcs_view") === "accounts") setView("accounts"); } catch {} }, []);
+  useEffect(() => { try { const v = localStorage.getItem("tcs_view"); if (v === "accounts" || v === "booked" || v === "generate") setView(v); } catch {} }, []);
   useEffect(() => {
     try { localStorage.setItem("tcs_view", view); } catch {}
-    if (view === "dashboard" && !dashUrl) api<{ url: string }>("/admin/tcs/embed").then((d) => setDashUrl(d.url)).catch((e) => setErr((e as Error).message));
+    if (view !== "accounts" && !dashUrl) api<{ url: string }>("/admin/tcs/embed").then((d) => setDashUrl(d.url)).catch((e) => setErr((e as Error).message));
   }, [view, dashUrl]);
 
   const load = useCallback(async () => {
@@ -99,18 +99,19 @@ export default function TcsDetails() {
 
   const toggle = (
     <div className="mb-4 flex gap-2 text-sm">
-      {(["dashboard", "accounts"] as const).map((v) => (
-        <button key={v} onClick={() => setView(v)} className={`rounded border px-3 py-1.5 ${view === v ? "border-brand bg-brand/15 text-brand" : "border-line text-muted"}`}>{v === "dashboard" ? "Dashboard (report, orders, payout, profit)" : "Accounts & cost centres"}</button>
+      {(["dashboard", "booked", "generate", "accounts"] as const).map((v) => (
+        <button key={v} onClick={() => setView(v)} className={`rounded border px-3 py-1.5 ${view === v ? "border-brand bg-brand/15 text-brand" : "border-line text-muted"}`}>{{ dashboard: "Dashboard (report, orders, payout, profit)", booked: "Booked orders", generate: "Generate orders", accounts: "Accounts & cost centres" }[v]}</button>
       ))}
     </div>
   );
 
-  if (view === "dashboard") {
+  if (view !== "accounts") {
+    const frame = view === "dashboard" ? dashUrl : dashUrl.replace("/report?", `/tcs-app/${view}?`);
     return (
       <div>
         {toggle}
         {err && <p className="mb-3 rounded border border-red-500/40 p-3 text-sm text-red-500">{err}</p>}
-        {dashUrl && <iframe src={dashUrl} title="TCS dashboard" className="h-[calc(100vh-11rem)] w-full rounded border border-line bg-white" />}
+        {dashUrl && <iframe key={view} src={frame} title="TCS" className="h-[calc(100vh-11rem)] w-full rounded border border-line bg-white" />}
       </div>
     );
   }
