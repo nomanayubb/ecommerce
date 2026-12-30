@@ -3,6 +3,8 @@
  * without it every call is a no-op and the browser loads nothing. The Pixel script itself is loaded late, when the page is idle (components/MetaPixel.tsx).
  * Events: PageView (every page), ViewContent (product page), AddToCart, BuyNowClick (custom, the Buy now button), InitiateCheckout, Purchase (order placed), Search, AddToWishlist, CompleteRegistration.
  */
+import { gaEvent } from "./ga";
+
 export const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "";
 
 type Data = Record<string, unknown>;
@@ -10,6 +12,7 @@ type W = { fbq?: (...a: unknown[]) => void; __pxq?: unknown[][] };
 
 /** Send one event. `eventID` lets Meta ignore a duplicate of the same event (used for Purchase). `custom` sends it as a custom event instead of a standard one. */
 export function px(event: string, data: Data = {}, opts: { eventID?: string; custom?: boolean } = {}) {
+  gaEvent(event, data, opts.eventID);
   if (!PIXEL_ID || typeof window === "undefined") return;
   const w = window as unknown as W;
   const args: unknown[] = [opts.custom ? "trackCustom" : "track", event, data];

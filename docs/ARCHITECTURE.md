@@ -106,3 +106,7 @@ Forks (own storefront copy, so the main shop is untouched): `web-electronics` (:
 - Refresh tokens are not revocable yet.
 - No rate limiting yet (needed on auth + checkout).
 - Nothing has been executed end-to-end yet (see `REMAINING_TASKS.md`).
+
+## Product feed and analytics
+- Feed: `apps/api/src/routes/feed.ts`, per shop on its API host: `/api/v1/feed/products.xml` (1 h cache), `/api/v1/feed/image/<path>.jpg`. Env `SHOP_DOMAIN` (default averixa.pk). g:id = product id = Pixel content_ids.
+- Analytics: env `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID` per shop build; events go through `lib/pixel.ts` `px()`.

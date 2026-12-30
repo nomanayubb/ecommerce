@@ -903,3 +903,8 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 - Deployed `d2b94d0` from a clean `git archive` copy (PowerShell; from Git Bash the wrong tar is picked). Checked live on all six: canonical in <head> on home, /products and one product page; new robots.txt. City search on a phone not tested.
 - averixa.pk was down (502) for about 5.5 minutes: the running server recreated `.next` during the swap and the new build moved inside it. Fixed by hand; `deploy/update.sh` now uses `mv -T` with a retry.
 - `apps/web-attire/next.config.mjs` was never committed (now is). Other web-attire config files and public/ are still untracked.
+
+## 2026-12-30 Google Analytics hook (six shops) and product catalogue feed (not deployed)
+- `lib/ga.ts` + `components/GoogleAnalytics.tsx`: GA4 loads when idle, only if `NEXT_PUBLIC_GA_ID` is set; gets the same events as the Meta Pixel through `px()`. Type-checks; not run in a browser.
+- `apps/api/src/routes/feed.ts`: `/api/v1/feed/products.xml` for Meta Commerce Manager / Google Merchant Center, `/feed/image/...` serves photos as JPEG (sharp). Medicines excluded. Tested on the local database (18,208 items, one image converted). NOT deployed.
+- Needs from the owner: GA4 Measurement ID, Meta Pixel ID.

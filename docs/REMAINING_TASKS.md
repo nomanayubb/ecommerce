@@ -73,3 +73,8 @@ Roughly 15 partially done (see CHANGELOG). Full spec is the user's original PRD;
 - [ ] After deploy, check 'Soft 404' and 'Blocked by robots.txt' examples in Search Console.
 
 - [ ] Commit the rest of apps/web-attire (package.json, tsconfig, tailwind, postcss, public/) so a clean copy can build it.
+
+## Analytics and catalogues (2026-12-30)
+- [ ] Owner: GA4 Measurement ID (G-...) and Meta Pixel ID; then set NEXT_PUBLIC_GA_ID / NEXT_PUBLIC_META_PIXEL_ID, deploy the six shops and restart the APIs (feed).
+- [ ] Owner: create Commerce Manager catalogue / Merchant Center account and add the feed URL (scheduled fetch).
+- [ ] Review the feed for restricted items that are not in a medicine category; check return policy and contact pages.

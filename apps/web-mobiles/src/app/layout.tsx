@@ -1,4 +1,6 @@
 import { MetaPixel } from "@/components/MetaPixel";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { GA_ID } from "@/lib/ga";
 import { PIXEL_ID } from "@/lib/pixel";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
@@ -98,6 +100,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </SessionProvider>
         </SiteProvider>
         {PIXEL_ID ? <MetaPixel /> : null}
+        {GA_ID ? <GoogleAnalytics /> : null}
       </body>
     </html>
   );
