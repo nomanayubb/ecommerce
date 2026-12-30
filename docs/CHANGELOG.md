@@ -929,3 +929,6 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 ## 2026-12-30 Admin: All stores orders
 - New page `apps/admin/src/app/all-orders/page.tsx` + menu link: asks every shop API from `stores.json`, merges orders newest first, store and status filters, details, status change, older pages. No API change.
 - Type-checks; not yet run in a browser or deployed.
+
+## 2026-12-30 Admin deployed: All stores orders
+- Copied the two committed admin files to the server and ran `update.sh admin`; /login and /all-orders answer 200 (502 for a few seconds during the restart). The page was not opened signed in.

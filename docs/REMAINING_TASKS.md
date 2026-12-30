@@ -90,3 +90,6 @@ Roughly 15 partially done (see CHANGELOG). Full spec is the user's original PRD;
 - [ ] TCS session: add TCS_SERVICE_URL / TCS_SERVICE_KEY to deploy/generate.mjs.
 
 - [ ] Deploy admin and check the All stores orders page.
+
+- [ ] Owner: open admin > All stores orders and confirm.
+- [ ] Updates without visible downtime: Caddy holds requests during a restart (`lb_try_duration`), keep the previous build's static files; later two instances per app with `pm2 reload`.
