@@ -5,6 +5,7 @@ import { pool } from "../lib/db.js";
 import { delPattern } from "../lib/redis.js";
 import { priceCart } from "../lib/pricing.js";
 import { loadStore } from "./settings.js";
+import { sendPurchase } from "../lib/capi.js";
 
 const itemSchema = z.object({
   productId: z.string().uuid(),
@@ -121,6 +122,7 @@ export const checkoutRoutes: FastifyPluginAsync = async (app) => {
       if (cart.coupon) await client.query("UPDATE coupons SET used_count = used_count + 1 WHERE code = $1", [cart.coupon.code]);
       await client.query("COMMIT");
       delPattern("catalog:*");
+      sendPurchase(req, order.order_number, Number(cart.grandTotal), cart.lines, (m) => req.log.warn(m));
 
       return reply.status(201).send({
         success: true,

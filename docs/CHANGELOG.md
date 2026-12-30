@@ -913,3 +913,7 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 - Deployed `82bf313` (upload-only, then `update.sh` run with nohup on the server), `NEXT_PUBLIC_META_PIXEL_ID` added to the six `.env.production`, six APIs restarted one by one. No downtime seen.
 - Checked: home, products, pixel ID in page scripts, API health, feed and one feed image on every shop (main 18208, attire 722, electronics 2149, mobiles 288, autoparts 2202, books 1532 items). On averixa.pk the browser loads the pixel and drains its queue; receipt by Meta NOT confirmed (check Events Manager > Test events).
 - Google Analytics ID still missing; Conversions API not built.
+
+## 2026-12-30 Meta Conversions API: server-side Purchase (not deployed)
+- `apps/api/src/lib/capi.ts`, called after an order is committed; same event_id as the Pixel. Sends IP, user agent, fbp/fbc only. The six shop proxies pass those for `checkout/process`; `deploy/generate.mjs` passes `META_CAPI_TOKEN` / `META_TEST_CODE` from `secrets.env`.
+- Type-checks; tested with a mocked fetch. Not sent to Meta. Needs the owner's access token on the server and a deploy (six shops, six APIs, pm2 ecosystem).

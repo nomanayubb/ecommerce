@@ -83,3 +83,5 @@ Roughly 15 partially done (see CHANGELOG). Full spec is the user's original PRD;
 - [x] Pixel ID 1828453945064697 and product feed live on the six shops.
 - [ ] Owner: confirm events in Events Manager > Test events; add each shop's feed URL in Commerce Manager.
 - [ ] Privacy policy line about the Meta Pixel (needed before turning on advanced matching).
+
+- [ ] Conversions API: owner puts META_CAPI_TOKEN into /srv/shop/secrets.env; then deploy and add it to the server's ecosystem.config.cjs.

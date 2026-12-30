@@ -31,7 +31,13 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
   const path = (await ctx.params).path.join("/");
   if (!ALLOW.some(([m, re]) => m === req.method && re.test(path))) return NextResponse.json({ error: "Not allowed" }, { status: 404 });
   const hasBody = req.method !== "GET" && req.method !== "DELETE";
-  const r = await apiAuthed(`/${path}${req.nextUrl.search}`, { method: req.method, body: hasBody ? await req.text() : undefined });
+  // for the order only: the browser's address details, so the API can report the purchase to Meta (lib/capi.ts in the API)
+  const headers: Record<string, string> = {};
+  if (path === "checkout/process") {
+    const from = { "x-ax-ip": req.headers.get("cf-connecting-ip"), "x-ax-ua": req.headers.get("user-agent"), "x-ax-url": req.headers.get("referer"), "x-ax-fbp": req.cookies.get("_fbp")?.value, "x-ax-fbc": req.cookies.get("_fbc")?.value };
+    for (const [k, v] of Object.entries(from)) if (v) headers[k] = v;
+  }
+  const r = await apiAuthed(`/${path}${req.nextUrl.search}`, { method: req.method, body: hasBody ? await req.text() : undefined, headers });
   const text = await r.text();
   return new NextResponse(text || "{}", { status: r.status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 }
