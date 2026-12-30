@@ -88,3 +88,5 @@ Roughly 15 partially done (see CHANGELOG). Full spec is the user's original PRD;
 
 - [ ] Test order to confirm Purchase arrives from Browser and Server, once (Events Manager).
 - [ ] TCS session: add TCS_SERVICE_URL / TCS_SERVICE_KEY to deploy/generate.mjs.
+
+- [ ] Deploy admin and check the All stores orders page.

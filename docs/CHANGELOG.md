@@ -925,3 +925,7 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 
 ## 2026-12-30 Meta Pixel events confirmed
 - Owner confirmed in Events Manager > Test events that the browser events arrive. Server-side Purchase still needs one test order. No code change.
+
+## 2026-12-30 Admin: All stores orders
+- New page `apps/admin/src/app/all-orders/page.tsx` + menu link: asks every shop API from `stores.json`, merges orders newest first, store and status filters, details, status change, older pages. No API change.
+- Type-checks; not yet run in a browser or deployed.
