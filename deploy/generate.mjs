@@ -87,8 +87,10 @@ fs.writeFileSync(path.join(OUT, "admin-stores.json"), JSON.stringify(stores.map(
 
 // ---- addresses baked into every build (NEXT_PUBLIC_*) and the list of apps to build
 const lines = [];
+// public tracking ids of averixa.pk (one Pixel / GA property covers every subdomain); add NEXT_PUBLIC_GA_ID here when there is one
+const track = domain === "averixa.pk" ? "NEXT_PUBLIC_META_PIXEL_ID=1828453945064697\n" : "";
 for (const s of stores) {
-  fs.writeFileSync(path.join(OUT, "env", `${dirOf(s)}.env.production`), `NEXT_PUBLIC_API_URL=https://${apiHost(s)}/api/v1\nNEXT_PUBLIC_SITE_URL=https://${host(s)}\nNEXT_PUBLIC_STORE_URL=https://${host(s)}\n`);
+  fs.writeFileSync(path.join(OUT, "env", `${dirOf(s)}.env.production`), `NEXT_PUBLIC_API_URL=https://${apiHost(s)}/api/v1\nNEXT_PUBLIC_SITE_URL=https://${host(s)}\nNEXT_PUBLIC_STORE_URL=https://${host(s)}\n${track}`);
   lines.push(dirOf(s));
 }
 const main = stores.find((s) => s.slug === "main") ?? stores[0];
