@@ -922,3 +922,6 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 - Deployed `f38d4fa` to the six shops; added `META_CAPI_TOKEN`/`META_TEST_CODE` to the server's `deploy/out/ecosystem.config.cjs` (one line, backup `/root/ecosystem.before-capi.cjs`); six APIs restarted. TCS settings and worker untouched.
 - Checked: shops, APIs, feeds, cart price check, token present in each API. A real Purchase has NOT been sent yet (needs a test order).
 - Note: the server's ecosystem file has TCS_SERVICE_URL/KEY that `deploy/generate.mjs` does not write; regenerating would drop them.
+
+## 2026-12-30 Meta Pixel events confirmed
+- Owner confirmed in Events Manager > Test events that the browser events arrive. Server-side Purchase still needs one test order. No code change.
