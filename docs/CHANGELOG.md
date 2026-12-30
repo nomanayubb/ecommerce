@@ -932,3 +932,6 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 
 ## 2026-12-30 Admin deployed: All stores orders
 - Copied the two committed admin files to the server and ran `update.sh admin`; /login and /all-orders answer 200 (502 for a few seconds during the restart). The page was not opened signed in.
+
+## 2026-12-30 Admin password script
+- `deploy/set-admin-password.sh` (on the server too): the owner types a new password, its hash is saved for SUPER_ADMIN in every shop database. Dry run found the account in all six. The password itself has not been changed by this session.
