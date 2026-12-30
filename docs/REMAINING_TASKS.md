@@ -85,3 +85,6 @@ Roughly 15 partially done (see CHANGELOG). Full spec is the user's original PRD;
 - [ ] Privacy policy line about the Meta Pixel (needed before turning on advanced matching).
 
 - [ ] Conversions API: owner puts META_CAPI_TOKEN into /srv/shop/secrets.env; then deploy and add it to the server's ecosystem.config.cjs.
+
+- [ ] Test order to confirm Purchase arrives from Browser and Server, once (Events Manager).
+- [ ] TCS session: add TCS_SERVICE_URL / TCS_SERVICE_KEY to deploy/generate.mjs.

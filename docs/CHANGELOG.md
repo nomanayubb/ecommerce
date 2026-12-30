@@ -917,3 +917,8 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 ## 2026-12-30 Meta Conversions API: server-side Purchase (not deployed)
 - `apps/api/src/lib/capi.ts`, called after an order is committed; same event_id as the Pixel. Sends IP, user agent, fbp/fbc only. The six shop proxies pass those for `checkout/process`; `deploy/generate.mjs` passes `META_CAPI_TOKEN` / `META_TEST_CODE` from `secrets.env`.
 - Type-checks; tested with a mocked fetch. Not sent to Meta. Needs the owner's access token on the server and a deploy (six shops, six APIs, pm2 ecosystem).
+
+## 2026-12-30 Conversions API live
+- Deployed `f38d4fa` to the six shops; added `META_CAPI_TOKEN`/`META_TEST_CODE` to the server's `deploy/out/ecosystem.config.cjs` (one line, backup `/root/ecosystem.before-capi.cjs`); six APIs restarted. TCS settings and worker untouched.
+- Checked: shops, APIs, feeds, cart price check, token present in each API. A real Purchase has NOT been sent yet (needs a test order).
+- Note: the server's ecosystem file has TCS_SERVICE_URL/KEY that `deploy/generate.mjs` does not write; regenerating would drop them.
