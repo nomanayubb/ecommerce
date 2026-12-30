@@ -7,7 +7,7 @@ import { chooseStore, getScope, getStore, getStores, getToken, setScope, setStor
 import { BrandLogo, useBrand } from "@/lib/brand";
 
 const NAV: { heading?: string; items: { href: string; label: string }[] }[] = [
-  { items: [{ href: "/", label: "Home" }, { href: "/orders", label: "Orders" }, { href: "/all-orders", label: "All stores orders" }, { href: "/ship-by-tcs", label: "Ship by TCS" }] },
+  { items: [{ href: "/", label: "Home" }, { href: "/orders", label: "Orders" }, { href: "/ship-by-tcs", label: "Ship by TCS" }] },
   { heading: "Products", items: [{ href: "/products", label: "Products" }, { href: "/collections", label: "Collections" }, { href: "/coupons", label: "Discounts" }, { href: "/bundles", label: "Bundles" }] },
   { heading: "Customers", items: [{ href: "/reviews", label: "Reviews" }, { href: "/questions", label: "Questions" }, { href: "/messages", label: "Messages" }] },
   { heading: "Online store", items: [{ href: "/pages", label: "Pages" }, { href: "/navigation", label: "Navigation" }, { href: "/posts", label: "Blog posts" }, { href: "/recipes", label: "Recipes" }, { href: "/settings", label: "Brand & settings" }] },
@@ -40,6 +40,13 @@ export function Shell({ children }: { children: ReactNode }) {
     else setReady(true);
   }, [path, router]);
 
+  // "All stores" in the side bar also means: Orders lists the orders of every shop.
+  useEffect(() => {
+    if (!ready) return;
+    if (scope === "all" && path === "/orders") router.replace("/all-orders");
+    if (scope === "this" && path === "/all-orders") router.replace("/orders");
+  }, [ready, scope, path, router]);
+
   if (path === "/login") return <>{children}</>;
   if (!ready) return null;
 
@@ -67,15 +74,18 @@ export function Shell({ children }: { children: ReactNode }) {
           {NAV.map((g, gi) => (
             <div key={gi} className="space-y-1">
               {g.heading && <p className="px-3 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted">{g.heading}</p>}
-              {g.items.map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  className={`block rounded px-3 py-2 ${(n.href === "/" ? path === "/" : path.startsWith(n.href)) ? "bg-brand/15 font-medium text-brand" : "hover:bg-line/50"}`}
-                >
-                  {n.label}
-                </Link>
-              ))}
+              {g.items.map((n) => {
+                const href = n.href === "/orders" && scope === "all" ? "/all-orders" : n.href;
+                return (
+                  <Link
+                    key={n.href}
+                    href={href}
+                    className={`block rounded px-3 py-2 ${(href === "/" ? path === "/" : path.startsWith(href)) ? "bg-brand/15 font-medium text-brand" : "hover:bg-line/50"}`}
+                  >
+                    {n.label}
+                  </Link>
+                );
+              })}
             </div>
           ))}
         </nav>

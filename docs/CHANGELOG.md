@@ -935,3 +935,6 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 
 ## 2026-12-30 Admin password script
 - `deploy/set-admin-password.sh` (on the server too): the owner types a new password, its hash is saved for SUPER_ADMIN in every shop database. Dry run found the account in all six. The password itself has not been changed by this session.
+
+## 2026-12-30 All stores orders follows the side-bar choice
+- Owner wanted it in the existing 'All stores' choice, not a separate menu item: with it chosen, Orders opens the all-stores list. Menu item removed (`Shell.tsx`).
