@@ -908,3 +908,8 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 - `lib/ga.ts` + `components/GoogleAnalytics.tsx`: GA4 loads when idle, only if `NEXT_PUBLIC_GA_ID` is set; gets the same events as the Meta Pixel through `px()`. Type-checks; not run in a browser.
 - `apps/api/src/routes/feed.ts`: `/api/v1/feed/products.xml` for Meta Commerce Manager / Google Merchant Center, `/feed/image/...` serves photos as JPEG (sharp). Medicines excluded. Tested on the local database (18,208 items, one image converted). NOT deployed.
 - Needs from the owner: GA4 Measurement ID, Meta Pixel ID.
+
+## 2026-12-30 Meta Pixel and product feed live on the six shops
+- Deployed `82bf313` (upload-only, then `update.sh` run with nohup on the server), `NEXT_PUBLIC_META_PIXEL_ID` added to the six `.env.production`, six APIs restarted one by one. No downtime seen.
+- Checked: home, products, pixel ID in page scripts, API health, feed and one feed image on every shop (main 18208, attire 722, electronics 2149, mobiles 288, autoparts 2202, books 1532 items). On averixa.pk the browser loads the pixel and drains its queue; receipt by Meta NOT confirmed (check Events Manager > Test events).
+- Google Analytics ID still missing; Conversions API not built.
