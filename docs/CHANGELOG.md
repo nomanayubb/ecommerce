@@ -944,3 +944,7 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 
 ## 2027-01-01 'All stores' opens the combined orders at once
 - Choosing All stores in the side bar now goes straight to every shop's orders (`Shell.tsx`). Type-checks; not opened signed in.
+
+## 2027-01-01 Admin: all stores' products and bulk price changes
+- With All stores chosen, Products opens `/all-products`: every shop's products, search, store filter, inline price/stock/status and the bulk panel; each change goes to the product's own shop. The automatic jump to Orders on choosing All stores is removed.
+- Type-checks; no change was applied to live data, not opened signed in.

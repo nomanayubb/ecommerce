@@ -40,11 +40,13 @@ export function Shell({ children }: { children: ReactNode }) {
     else setReady(true);
   }, [path, router]);
 
-  // "All stores" in the side bar also means: Orders lists the orders of every shop.
+  // "All stores" in the side bar also means: Orders and Products list every shop's.
   useEffect(() => {
     if (!ready) return;
     if (scope === "all" && path === "/orders") router.replace("/all-orders");
     if (scope === "this" && path === "/all-orders") router.replace("/orders");
+    if (scope === "all" && path === "/products") router.replace("/all-products");
+    if (scope === "this" && path === "/all-products") router.replace("/products");
   }, [ready, scope, path, router]);
 
   if (path === "/login") return <>{children}</>;
@@ -63,7 +65,7 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
           {stores.length > 1 && (
             <label className="mt-3 block text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted">Settings changes apply to
-              <select value={scope} onChange={(e) => { const v = e.target.value === "all" ? "all" : "this"; setScope(v); setScopeState(v); if (v === "all") router.push("/all-orders"); }} className={`mt-1 w-full rounded border bg-card px-2 py-1.5 text-sm normal-case tracking-normal ${scope === "all" ? "border-accent text-accent" : "border-line text-fg"}`}>
+              <select value={scope} onChange={(e) => { const v = e.target.value === "all" ? "all" : "this"; setScope(v); setScopeState(v); }} className={`mt-1 w-full rounded border bg-card px-2 py-1.5 text-sm normal-case tracking-normal ${scope === "all" ? "border-accent text-accent" : "border-line text-fg"}`}>
                 <option value="this">This store only</option>
                 <option value="all">All stores</option>
               </select>
@@ -75,7 +77,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <div key={gi} className="space-y-1">
               {g.heading && <p className="px-3 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted">{g.heading}</p>}
               {g.items.map((n) => {
-                const href = n.href === "/orders" && scope === "all" ? "/all-orders" : n.href;
+                const href = scope === "all" && (n.href === "/orders" || n.href === "/products") ? `/all-${n.href.slice(1)}` : n.href;
                 return (
                   <Link
                     key={n.href}

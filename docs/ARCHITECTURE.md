@@ -112,3 +112,5 @@ Forks (own storefront copy, so the main shop is untouched): `web-electronics` (:
 - Analytics: env `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_META_PIXEL_ID` per shop build; events go through `lib/pixel.ts` `px()`.
 
 Admin `/all-orders`: one list of every shop's orders (client-side fan-out to each `/admin/orders`, same token); ignores the Store dropdown.
+
+Admin `/all-products`: same fan-out for products; `BulkPanel`'s `run` prop sends a bulk change to each shop's `/admin/products/bulk-edit`.

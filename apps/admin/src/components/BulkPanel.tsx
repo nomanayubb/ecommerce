@@ -11,7 +11,7 @@ const label = "block text-xs font-medium text-muted";
 const tags = (v: string) => v.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
 
 /** Change many products at once: price up or down by a number or percent, stock, status, tags and buy buttons. */
-export function BulkPanel({ endpoint, selected, total, scopeLabel, onDone, extra }: { endpoint: string; selected: string[]; total: number; scopeLabel: string; onDone: () => void; extra?: Record<string, unknown> }) {
+export function BulkPanel({ endpoint, selected, total, scopeLabel, onDone, extra, run }: { endpoint: string; selected: string[]; total: number; scopeLabel: string; onDone: () => void; extra?: Record<string, unknown>; run?: (body: Record<string, unknown>) => Promise<{ changed: number }> }) {
   const [priceAct, setPriceAct] = useState<PriceAct>("");
   const [unit, setUnit] = useState<"percent" | "amount">("amount");
   const [priceVal, setPriceVal] = useState("");
@@ -54,7 +54,7 @@ export function BulkPanel({ endpoint, selected, total, scopeLabel, onDone, extra
     if (!confirm(`Apply these changes to ${count} product${count === 1 ? "" : "s"} (${selected.length ? "selected" : scopeLabel})?`)) return;
     setBusy(true); setMsg(null);
     try {
-      const r = await api<{ changed: number }>(endpoint, { method: "POST", body: JSON.stringify(body) });
+      const r = run ? await run(body) : await api<{ changed: number }>(endpoint, { method: "POST", body: JSON.stringify(body) });
       setMsg({ ok: true, text: `Done. ${r.changed} product${r.changed === 1 ? "" : "s"} updated.` });
       setPriceAct(""); setPriceVal(""); setStockAct(""); setStockVal(""); setStatus(""); setAddTags(""); setRemoveTags(""); setCart(""); setBuy(""); setAddr("");
       onDone();
