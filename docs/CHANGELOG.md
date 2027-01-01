@@ -954,3 +954,6 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 
 ## 2027-01-01 Admin: store names inside 'Settings changes apply to'
 - The box now lists All stores and each shop; picking a shop shows its data and saves settings there (`Shell.tsx`). 'This store only' is replaced by the shop names. Type-checks; not deployed yet.
+
+## 2027-01-01 Admin deployed: store names in the side-bar box
+- Owner approved; `Shell.tsx` copied and `update.sh admin` run. Box lists All stores and the six shops; not checked signed in.
