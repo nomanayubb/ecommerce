@@ -948,3 +948,6 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 ## 2027-01-01 Admin: all stores' products and bulk price changes
 - With All stores chosen, Products opens `/all-products`: every shop's products, search, store filter, inline price/stock/status and the bulk panel; each change goes to the product's own shop. The automatic jump to Orders on choosing All stores is removed.
 - Type-checks; no change was applied to live data, not opened signed in.
+
+## 2027-01-01 Admin deployed: All stores products
+- Owner approved; three admin files copied and `update.sh admin` run. `/all-products` answers 200 and renders (no data without sign-in); all six APIs have `products/bulk-edit` (401 signed out). No bulk change was run.
