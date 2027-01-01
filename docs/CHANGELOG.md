@@ -938,3 +938,6 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 
 ## 2026-12-30 All stores orders follows the side-bar choice
 - Owner wanted it in the existing 'All stores' choice, not a separate menu item: with it chosen, Orders opens the all-stores list. Menu item removed (`Shell.tsx`).
+
+## 2027-01-01 Admin sign-in 'Failed to fetch'
+- Cause: a dev `apps/admin/.env.local` (localhost:4000) on the server since October overrides `.env.production` at build. Moved to `/root/admin.env.local.backup`, admin rebuilt; the build now holds api.averixa.pk only, login API answers 401 to a fake account.

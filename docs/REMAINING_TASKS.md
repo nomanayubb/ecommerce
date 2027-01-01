@@ -93,3 +93,5 @@ Roughly 15 partially done (see CHANGELOG). Full spec is the user's original PRD;
 
 - [ ] Owner: open admin > All stores orders and confirm.
 - [ ] Updates without visible downtime: Caddy holds requests during a restart (`lb_try_duration`), keep the previous build's static files; later two instances per app with `pm2 reload`.
+
+- [ ] Same dev `.env.local` files are on the server for the shops (web, web-attire, web-electronics, web-mobiles, web-autoparts): harmless while ports match, remove them at the next shop build.
