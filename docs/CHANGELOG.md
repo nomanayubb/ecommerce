@@ -951,3 +951,6 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 
 ## 2027-01-01 Admin deployed: All stores products
 - Owner approved; three admin files copied and `update.sh admin` run. `/all-products` answers 200 and renders (no data without sign-in); all six APIs have `products/bulk-edit` (401 signed out). No bulk change was run.
+
+## 2027-01-01 Admin: store names inside 'Settings changes apply to'
+- The box now lists All stores and each shop; picking a shop shows its data and saves settings there (`Shell.tsx`). 'This store only' is replaced by the shop names. Type-checks; not deployed yet.

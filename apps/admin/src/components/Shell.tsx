@@ -49,6 +49,14 @@ export function Shell({ children }: { children: ReactNode }) {
     if (scope === "this" && path === "/all-products") router.replace("/products");
   }, [ready, scope, path, router]);
 
+  // The box under "Settings changes apply to": All stores, or one shop (which is then the shop every page shows and every change is saved in).
+  function pickTarget(v: string) {
+    if (v === "all") { setScope("all"); setScopeState("all"); return; }
+    setScope("this"); chooseStore(v);
+    // stay on the same kind of page; an editor of one item goes back to its list (that item does not exist in the other shop)
+    window.location.href = path.startsWith("/all-") ? `/${path.slice(5)}` : path === "/" ? "/" : `/${path.split("/")[1]}`;
+  }
+
   if (path === "/login") return <>{children}</>;
   if (!ready) return null;
 
@@ -65,9 +73,9 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
           {stores.length > 1 && (
             <label className="mt-3 block text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted">Settings changes apply to
-              <select value={scope} onChange={(e) => { const v = e.target.value === "all" ? "all" : "this"; setScope(v); setScopeState(v); }} className={`mt-1 w-full rounded border bg-card px-2 py-1.5 text-sm normal-case tracking-normal ${scope === "all" ? "border-accent text-accent" : "border-line text-fg"}`}>
-                <option value="this">This store only</option>
+              <select value={scope === "all" ? "all" : store} onChange={(e) => pickTarget(e.target.value)} className={`mt-1 w-full rounded border bg-card px-2 py-1.5 text-sm normal-case tracking-normal ${scope === "all" ? "border-accent text-accent" : "border-line text-fg"}`}>
                 <option value="all">All stores</option>
+                {stores.map((s) => <option key={s.slug} value={s.slug}>{s.name}</option>)}
               </select>
             </label>
           )}
