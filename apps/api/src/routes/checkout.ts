@@ -6,6 +6,7 @@ import { delPattern } from "../lib/redis.js";
 import { priceCart } from "../lib/pricing.js";
 import { loadStore } from "./settings.js";
 import { sendPurchase } from "../lib/capi.js";
+import { notifyNewOrder } from "../lib/push.js";
 
 const itemSchema = z.object({
   productId: z.string().uuid(),
@@ -123,6 +124,7 @@ export const checkoutRoutes: FastifyPluginAsync = async (app) => {
       await client.query("COMMIT");
       delPattern("catalog:*");
       sendPurchase(req, order.order_number, Number(cart.grandTotal), cart.lines, (m) => req.log.warn(m));
+      notifyNewOrder(order.order_number, Number(cart.grandTotal), (m) => req.log.warn(m));
 
       return reply.status(201).send({
         success: true,

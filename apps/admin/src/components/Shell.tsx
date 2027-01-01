@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { chooseStore, getScope, getStore, getStores, getToken, setScope, setStores, setToken, type StoreInfo } from "@/lib/api";
 import { BrandLogo, useBrand } from "@/lib/brand";
+import { PushButton } from "@/components/PushButton";
 
 const NAV: { heading?: string; items: { href: string; label: string }[] }[] = [
   { items: [{ href: "/", label: "Home" }, { href: "/orders", label: "Orders" }, { href: "/ship-by-tcs", label: "Ship by TCS" }] },
@@ -22,9 +23,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const [stores, setList] = useState<StoreInfo[]>([]);
   const [store, setStore] = useState("");
   const [scope, setScopeState] = useState<"this" | "all">("this");
+  const [menu, setMenu] = useState(false);   // phones: the side bar is a menu that opens and closes
+  useEffect(() => { setMenu(false); }, [path]);
 
   // The shops this admin can manage (public/stores.json); the chosen one decides which shop's data every page shows.
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("from") === "push") setScope("all");   // opened by tapping an order notification
     setList(getStores()); setStore(getStore()?.slug ?? getStores()[0]?.slug ?? ""); setScopeState(getScope());
     fetch("/stores.json", { cache: "no-store" }).then((r) => r.json()).then((l: StoreInfo[]) => {
       if (!Array.isArray(l) || !l.length) return;
@@ -63,8 +67,12 @@ export function Shell({ children }: { children: ReactNode }) {
   if (!ready) return null;
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="w-56 shrink-0 border-r border-line bg-card p-4">
+    <div className="flex min-h-screen flex-col md:flex-row">
+      <header className="flex items-center justify-between border-b border-line bg-card px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden">
+        <BrandLogo brand={brand} className="h-6" />
+        <button type="button" aria-expanded={menu} onClick={() => setMenu(!menu)} className="rounded border border-line px-3 py-1.5 text-sm">{menu ? "Close" : "☰ Menu"}</button>
+      </header>
+      <aside className={`${menu ? "block" : "hidden"} w-full shrink-0 border-line bg-card p-4 md:block md:w-56 md:border-r`}>
         <div className="mb-6"><BrandLogo brand={brand} className="h-7" /><p className="mt-2 text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-accent">Admin</p>
           {stores.length > 1 && (
             <label className="mt-3 block text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted">Store
@@ -101,6 +109,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           ))}
         </nav>
+        <PushButton />
         <button
           className="mt-8 text-sm text-muted"
           onClick={() => { setToken(null); router.replace("/login"); }}
@@ -108,7 +117,7 @@ export function Shell({ children }: { children: ReactNode }) {
           Sign out
         </button>
       </aside>
-      <main className="flex-1 overflow-x-auto p-6">{children}</main>
+      <main className="min-w-0 flex-1 overflow-x-auto p-3 md:p-6">{children}</main>
     </div>
   );
 }

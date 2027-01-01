@@ -71,7 +71,7 @@ const fs = require("fs");
 const sec = Object.fromEntries(fs.readFileSync("/srv/shop/secrets.env", "utf8").split("\\n").filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
 const api = (name, port, db, redis) => ({ name, cwd: "${APP}/apps/api", script: "node", args: "--import tsx src/server.ts", max_memory_restart: "600M",
   env: { NODE_ENV: "production", PORT: port, DATABASE_URL: "postgres://shop:" + sec.DB_PASSWORD + "@127.0.0.1:5432/" + db, REDIS_URL: "redis://127.0.0.1:6379/" + redis,
-    JWT_SECRET: sec.JWT_SECRET, PAYMENT_WEBHOOK_SECRET: sec.PAYMENT_WEBHOOK_SECRET, ENABLED_PAYMENT_METHODS: "COD", META_CAPI_TOKEN: sec.META_CAPI_TOKEN || "", META_TEST_CODE: sec.META_TEST_CODE || "" } });
+    JWT_SECRET: sec.JWT_SECRET, PAYMENT_WEBHOOK_SECRET: sec.PAYMENT_WEBHOOK_SECRET, ENABLED_PAYMENT_METHODS: "COD", META_CAPI_TOKEN: sec.META_CAPI_TOKEN || "", META_TEST_CODE: sec.META_TEST_CODE || "", VAPID_PUBLIC_KEY: sec.VAPID_PUBLIC_KEY || "", VAPID_PRIVATE_KEY: sec.VAPID_PRIVATE_KEY || "" } });
 const web = (name, dir, port) => ({ name, cwd: "${APP}/apps/" + dir, script: require.resolve("next/dist/bin/next", { paths: ["${APP}/apps/" + dir] }), args: "start -p " + port + " -H 127.0.0.1", max_memory_restart: "700M", env: { NODE_ENV: "production" } });
 module.exports = { apps: [
   ${procs.join(",\n  ")},

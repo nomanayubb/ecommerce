@@ -960,3 +960,6 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 
 ## 2027-01-01 Admin: photos and Edit button in product lists, all stores' collections
 - Product lists show the photo and an Edit button (the full editor already existed). With All stores chosen, Collections opens `/all-collections`: every shop's collections, edit/delete in their shop, create in all shops. Type-checks; not deployed.
+
+## 2027-01-01 Admin phone app with order notifications
+- Admin is installable (manifest, service worker, phone menu). Web push: table `admin_push` (migration 014), `lib/push.ts`, `routes/push.ts`, sent after checkout commits; new dependency `web-push`; env `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`. Type-checks; not deployed, no notification sent yet.

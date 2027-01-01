@@ -114,3 +114,5 @@ Forks (own storefront copy, so the main shop is untouched): `web-electronics` (:
 Admin `/all-orders`: one list of every shop's orders (client-side fan-out to each `/admin/orders`, same token); ignores the Store dropdown.
 
 Admin `/all-products`: same fan-out for products; `BulkPanel`'s `run` prop sends a bulk change to each shop's `/admin/products/bulk-edit`.
+
+Admin phone app / push: `apps/admin/public/{manifest.webmanifest,sw.js}`, `PushButton.tsx` subscribes the device with every shop API (`/api/v1/admin/push/*`, table `admin_push`); `apps/api/src/lib/push.ts` notifies after checkout. Needs the VAPID pair in `secrets.env` and the API env.
