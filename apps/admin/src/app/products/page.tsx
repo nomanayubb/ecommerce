@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { api, pkr, type AdminProduct } from "@/lib/api";
+import { api, apiBase, pkr, type AdminProduct } from "@/lib/api";
+import { ProductThumb } from "@/components/ProductThumb";
 import { BulkPanel } from "@/components/BulkPanel";
 
 type Edit = { sellingPrice?: number; stockQuantity?: number; status?: AdminProduct["status"] };
@@ -60,7 +61,7 @@ export default function Products() {
       <BulkPanel endpoint="/admin/products/bulk-edit" selected={sel} total={total} scopeLabel={applied ? `products matching "${applied}"` : "products in the shop"} extra={applied ? { filterQ: applied } : undefined} onDone={() => { setSel([]); load(); }} />
       <table className="w-full text-left text-sm">
         <thead className="text-muted">
-          <tr><th className={cell}><input type="checkbox" aria-label="Select all shown" checked={rows.length > 0 && sel.length === rows.length} onChange={(e) => setSel(e.target.checked ? rows.map((r) => r.id) : [])} /></th><th className={cell}>Product</th><th className={cell}>SKU</th><th className={cell}>Price</th><th className={cell}>Stock</th><th className={cell}>Status</th></tr>
+          <tr><th className={cell}><input type="checkbox" aria-label="Select all shown" checked={rows.length > 0 && sel.length === rows.length} onChange={(e) => setSel(e.target.checked ? rows.map((r) => r.id) : [])} /></th><th className={cell}>Photo</th><th className={cell}>Product</th><th className={cell}>SKU</th><th className={cell}>Price</th><th className={cell}>Stock</th><th className={cell}>Status</th></tr>
         </thead>
         <tbody>
           {rows.map((p) => {
@@ -68,7 +69,8 @@ export default function Products() {
             return (
               <tr key={p.id} className={edits[p.id] ? "bg-brand/5" : ""}>
                 <td className={cell}><input type="checkbox" aria-label={`Select ${p.title}`} checked={sel.includes(p.id)} onChange={() => toggle(p.id)} /></td>
-                <td className={cell}><Link href={`/products/edit?id=${p.id}`} className="underline-offset-4 hover:underline">{p.title}</Link></td>
+                <td className={cell}><ProductThumb src={p.images?.[0]} api={apiBase()} /></td>
+                <td className={cell}><Link href={`/products/edit?id=${p.id}`} className="underline-offset-4 hover:underline">{p.title}</Link><Link href={`/products/edit?id=${p.id}`} className="ml-3 rounded border border-line px-2 py-0.5 text-xs text-accent">Edit</Link></td>
                 <td className={`${cell} text-muted`}>{p.sku}</td>
                 <td className={cell}>
                   <input type="number" min={0} className={input} value={e.sellingPrice ?? Number(p.selling_price)} onChange={(ev) => edit(p.id, { sellingPrice: Number(ev.target.value) })} />

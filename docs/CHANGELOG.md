@@ -957,3 +957,6 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 
 ## 2027-01-01 Admin deployed: store names in the side-bar box
 - Owner approved; `Shell.tsx` copied and `update.sh admin` run. Box lists All stores and the six shops; not checked signed in.
+
+## 2027-01-01 Admin: photos and Edit button in product lists, all stores' collections
+- Product lists show the photo and an Edit button (the full editor already existed). With All stores chosen, Collections opens `/all-collections`: every shop's collections, edit/delete in their shop, create in all shops. Type-checks; not deployed.

@@ -47,6 +47,8 @@ export function Shell({ children }: { children: ReactNode }) {
     if (scope === "this" && path === "/all-orders") router.replace("/orders");
     if (scope === "all" && path === "/products") router.replace("/all-products");
     if (scope === "this" && path === "/all-products") router.replace("/products");
+    if (scope === "all" && path === "/collections") router.replace("/all-collections");
+    if (scope === "this" && path === "/all-collections") router.replace("/collections");
   }, [ready, scope, path, router]);
 
   // The box under "Settings changes apply to": All stores, or one shop (which is then the shop every page shows and every change is saved in).
@@ -85,7 +87,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <div key={gi} className="space-y-1">
               {g.heading && <p className="px-3 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted">{g.heading}</p>}
               {g.items.map((n) => {
-                const href = scope === "all" && (n.href === "/orders" || n.href === "/products") ? `/all-${n.href.slice(1)}` : n.href;
+                const href = scope === "all" && ["/orders", "/products", "/collections"].includes(n.href) ? `/all-${n.href.slice(1)}` : n.href;
                 return (
                   <Link
                     key={n.href}
