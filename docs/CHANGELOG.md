@@ -963,3 +963,7 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 
 ## 2027-01-01 Admin phone app with order notifications
 - Admin is installable (manifest, service worker, phone menu). Web push: table `admin_push` (migration 014), `lib/push.ts`, `routes/push.ts`, sent after checkout commits; new dependency `web-push`; env `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`. Type-checks; not deployed, no notification sent yet.
+
+## 2027-01-01 Admin: phone layout
+- Below 768 px: bottom tabs (Home, Orders, Products, Collections, More), store picker in the top bar, tables as cards (`useCardTables.ts` labels the cells, rules at the end of `globals.css`), compact product and order cards, bulk panel starts closed. Computer layout unchanged.
+- Checked locally at 375 px: 20 pages have no sideways overflow; products, orders, order details and product editor looked at. Not deployed, not tried on a real iPhone.

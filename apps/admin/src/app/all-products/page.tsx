@@ -113,7 +113,7 @@ export default function AllProducts() {
       </div>
       {msg && <p className="mb-2 text-sm text-red-500">{msg}</p>}
       <BulkPanel endpoint="" run={applyBulk} selected={sel} total={total} scopeLabel={applied ? `products matching "${applied}" ${where}` : `products ${where}`} extra={applied ? { filterQ: applied } : undefined} onDone={() => { setSel([]); load(); }} />
-      <table className="w-full text-left text-sm">
+      <table className="m-products w-full text-left text-sm">
         <thead className="text-muted">
           <tr><th className={cell}><input type="checkbox" aria-label="Select all shown" checked={rows.length > 0 && sel.length === rows.length} onChange={(e) => setSel(e.target.checked ? rows.map(keyOf) : [])} /></th><th className={cell}>Store</th><th className={cell}>Photo</th><th className={cell}>Product</th><th className={cell}>SKU</th><th className={cell}>Price</th><th className={cell}>Stock</th><th className={cell}>Status</th></tr>
         </thead>
@@ -122,11 +122,11 @@ export default function AllProducts() {
             const k = keyOf(p), e = edits[k] ?? {};
             return (
               <tr key={k} className={edits[k] ? "bg-brand/5" : ""}>
-                <td className={cell}><input type="checkbox" aria-label={`Select ${p.title}`} checked={sel.includes(k)} onChange={() => setSel((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]))} /></td>
+                <td data-m="pick" className={cell}><input type="checkbox" aria-label={`Select ${p.title}`} checked={sel.includes(k)} onChange={() => setSel((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]))} /></td>
                 <td className={`${cell} text-muted`}>{p.store.name.replace(/^AVERIXA /, "")}</td>
-                <td className={cell}><ProductThumb src={p.images?.[0]} api={p.store.api} /></td>
+                <td data-m="photo" className={cell}><ProductThumb src={p.images?.[0]} api={p.store.api} /></td>
                 {/* the editor works on one shop, so opening a product first switches the side bar to its shop */}
-                <td className={cell}><button className="text-left underline-offset-4 hover:underline" onClick={() => openProduct(p)}>{p.title}</button><button className="ml-3 rounded border border-line px-2 py-0.5 text-xs text-accent" onClick={() => openProduct(p)}>Edit</button></td>
+                <td data-m="title" className={cell}><button className="text-left underline-offset-4 hover:underline" onClick={() => openProduct(p)}>{p.title}</button><button className="ml-3 rounded border border-line px-2 py-0.5 text-xs text-accent" onClick={() => openProduct(p)}>Edit</button></td>
                 <td className={`${cell} text-muted`}>{p.sku}</td>
                 <td className={cell}><input type="number" min={0} className={input} value={e.sellingPrice ?? Number(p.selling_price)} onChange={(ev) => edit(k, { sellingPrice: Number(ev.target.value) })} /></td>
                 <td className={cell}><input type="number" min={0} className={input} value={e.stockQuantity ?? p.stock_quantity} onChange={(ev) => edit(k, { stockQuantity: Number(ev.target.value) })} /></td>

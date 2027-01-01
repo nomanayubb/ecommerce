@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { chooseStore, getScope, getStore, getStores, getToken, setScope, setStores, setToken, type StoreInfo } from "@/lib/api";
 import { BrandLogo, useBrand } from "@/lib/brand";
 import { PushButton } from "@/components/PushButton";
+import { TabBar } from "@/components/TabBar";
+import { useCardTables } from "@/components/useCardTables";
 
 const NAV: { heading?: string; items: { href: string; label: string }[] }[] = [
   { items: [{ href: "/", label: "Home" }, { href: "/orders", label: "Orders" }, { href: "/ship-by-tcs", label: "Ship by TCS" }] },
@@ -25,6 +27,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const [scope, setScopeState] = useState<"this" | "all">("this");
   const [menu, setMenu] = useState(false);   // phones: the side bar is a menu that opens and closes
   useEffect(() => { setMenu(false); }, [path]);
+  const main = useRef<HTMLElement>(null);
+  useCardTables(main, `${ready}:${path}`);
 
   // The shops this admin can manage (public/stores.json); the chosen one decides which shop's data every page shows.
   useEffect(() => {
@@ -68,12 +72,17 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <header className="flex items-center justify-between border-b border-line bg-card px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden">
+      <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-line bg-card px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] md:hidden">
         <BrandLogo brand={brand} className="h-6" />
-        <button type="button" aria-expanded={menu} onClick={() => setMenu(!menu)} className="rounded border border-line px-3 py-1.5 text-sm">{menu ? "Close" : "☰ Menu"}</button>
+        {stores.length > 1 && (
+          <select aria-label="Store" value={scope === "all" ? "all" : store} onChange={(e) => pickTarget(e.target.value)} className="min-w-0 max-w-[60%] rounded-full border border-accent bg-card px-3 py-2 text-base text-accent">
+            <option value="all">All stores</option>
+            {stores.map((s) => <option key={s.slug} value={s.slug}>{s.name}</option>)}
+          </select>
+        )}
       </header>
-      <aside className={`${menu ? "block" : "hidden"} w-full shrink-0 border-line bg-card p-4 md:block md:w-56 md:border-r`}>
-        <div className="mb-6"><BrandLogo brand={brand} className="h-7" /><p className="mt-2 text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-accent">Admin</p>
+      <aside className={`${menu ? "block" : "hidden"} fixed inset-0 z-30 overflow-y-auto border-line bg-card p-4 pb-28 pt-20 md:static md:z-auto md:block md:w-56 md:shrink-0 md:overflow-visible md:border-r md:p-4`}>
+        <div className="mb-6 hidden md:block"><BrandLogo brand={brand} className="h-7" /><p className="mt-2 text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-accent">Admin</p>
           {stores.length > 1 && (
             <label className="mt-3 block text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted">Store
               <select value={store} onChange={(e) => { chooseStore(e.target.value); window.location.href = "/"; }} className="mt-1 w-full rounded border border-line bg-card px-2 py-1.5 text-sm normal-case tracking-normal text-fg">
@@ -117,7 +126,8 @@ export function Shell({ children }: { children: ReactNode }) {
           Sign out
         </button>
       </aside>
-      <main className="min-w-0 flex-1 overflow-x-auto p-3 md:p-6">{children}</main>
+      <main ref={main} className="min-w-0 flex-1 overflow-x-auto p-3 pb-28 md:p-6">{children}</main>
+      <TabBar path={path} all={scope === "all"} menu={menu} onMore={() => setMenu(!menu)} />
     </div>
   );
 }

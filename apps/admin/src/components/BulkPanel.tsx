@@ -62,11 +62,12 @@ export function BulkPanel({ endpoint, selected, total, scopeLabel, onDone, extra
     finally { setBusy(false); }
   }
 
+  const [wide] = useState(() => typeof window === "undefined" || window.innerWidth >= 768);   // phones start with the panel closed
   const flag = (v: Flag, set: (f: Flag) => void) => (
     <select className={`mt-1 w-full ${input}`} value={v} onChange={(e) => set(e.target.value as Flag)}><option value="">No change</option><option value="show">Show</option><option value="hide">Hide</option><option value="theme">Follow the theme setting</option></select>
   );
   return (
-    <details className="mb-6 rounded border border-line bg-card" open>
+    <details className="mb-6 rounded border border-line bg-card" open={wide}>
       <summary className="cursor-pointer px-5 py-3 text-sm font-semibold uppercase tracking-widest">Bulk edit · {selected.length ? `${selected.length} selected` : `all ${total} ${scopeLabel}`}</summary>
       <div className="space-y-4 border-t border-line p-5">
         <p className="text-xs text-muted">Tick products in the list to change only those. With nothing ticked, the changes apply to every product here. Only the boxes you fill in are changed.</p>

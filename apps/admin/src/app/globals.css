@@ -71,3 +71,52 @@ body {
 .fade-up { animation: fade-up .7s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fade-up, .lift, .btn { animation: none; transition: none; } html { scroll-behavior: auto; } }
+
+/* Phone app layout. Computer screens are not affected. */
+@media (max-width: 767px) {
+  body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+  main h1 { font-size: 1.35rem; }
+  main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), main select, main textarea { font-size: 16px; min-height: 44px; max-width: 100%; border-radius: 10px; }   /* 16px: the iPhone does not zoom in while typing */
+  main input[type="checkbox"], main input[type="radio"] { width: 22px; height: 22px; flex: none; accent-color: rgb(var(--accent)); }
+  main button.rounded, main a.rounded { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; }
+
+  /* tables become cards */
+  main table, main tbody, main thead { display: block; width: 100%; min-width: 0 !important; }
+  main thead tr { display: flex; }
+  main thead th { display: none; }
+  main thead th:has(input) { display: flex; align-items: center; gap: 10px; border: 0; }
+  main thead th:has(input)::after { content: "Select all"; font-weight: 400; }
+  main tbody tr { display: block; margin-bottom: 10px; padding: 6px 14px; border: 1px solid rgb(var(--line)); border-radius: 14px; background: rgb(var(--card)); }
+  main tbody td { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 6px 0; border: 0; text-align: right; overflow-wrap: anywhere; }
+  main tbody td:empty { display: none; }
+  main tbody td::before { content: attr(data-label); flex: none; color: rgb(var(--muted)); font-size: 0.75rem; text-align: left; }
+  main tbody td[data-label=""]::before { display: none; }
+  main tbody td[colspan] { display: block; padding: 8px 0; text-align: left; }
+
+  /* product cards: photo and name on top, then price, stock and status in one line */
+  main table.m-products tbody tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; padding: 10px 12px; }
+  main table.m-products tbody td { width: 100%; padding: 3px 0; }
+  main table.m-products tbody td[data-m] { width: auto; }
+  main table.m-products tbody td[data-m]::before { display: none; }
+  main table.m-products tbody td[data-m="pick"] { order: -3; }
+  main table.m-products tbody td[data-m="photo"] { order: -2; }
+  main table.m-products tbody td[data-m="title"] { order: -1; flex: 1 1 0; min-width: 0; justify-content: space-between; gap: 8px; text-align: left; font-weight: 600; }
+  main table.m-products tbody td[data-m="title"] > * { margin-left: 0; text-align: left; }
+  main table.m-products tbody td[data-label="SKU"], main table.m-products tbody td[data-label="Store"] { justify-content: flex-start; font-size: 0.75rem; }
+  main table.m-products tbody td[data-label="Price"], main table.m-products tbody td[data-label="Stock"], main table.m-products tbody td[data-label="Status"] { flex: 1 1 0; width: 0; min-width: 0; flex-direction: column; align-items: stretch; gap: 3px; text-align: left; }
+  main table.m-products tbody td[data-label="Status"] { flex-grow: 1.5; }
+  main table.m-products tbody td input[type="number"], main table.m-products tbody td select { width: 100%; padding-left: 8px; padding-right: 4px; }
+
+  /* order cards: number and total on top, date and payment small, status below */
+  main tbody tr:has(> td[data-label="Payment"]) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; padding: 10px 14px; }
+  main tbody tr:has(> td[data-label="Payment"]) > td { padding: 3px 0; }
+  main tbody tr:has(> td[data-label="Payment"]) > td::before { display: none; }
+  main tbody tr:has(> td[data-label="Payment"]) > td:has(> input[type="checkbox"]) { order: -4; width: auto; }
+  main tbody tr:has(> td[data-label="Payment"]) > td[data-label="#"] { order: -3; width: auto; flex: 1 0 auto; white-space: nowrap; gap: 0; justify-content: flex-start; font-size: 1.05rem; font-weight: 700; }
+  main tbody tr:has(> td[data-label="Payment"]) > td[data-label="#"]::before { display: block; content: "Order #"; font-size: 1.05rem; color: inherit; }
+  main tbody tr:has(> td[data-label="Payment"]) > td[data-label="Total"] { order: -2; width: auto; white-space: nowrap; font-size: 1.05rem; font-weight: 700; color: rgb(var(--accent)); }
+  main tbody tr:has(> td[data-label="Payment"]) > td[data-label="Store"] { order: -1; width: 100%; justify-content: flex-start; font-weight: 600; }
+  main tbody tr:has(> td[data-label="Payment"]) > td[data-label="Date"], main tbody tr:has(> td[data-label="Payment"]) > td[data-label="Payment"] { width: auto; flex: 1 0 45%; justify-content: flex-start; font-size: 0.75rem; color: rgb(var(--muted)); }
+  main tbody tr:has(> td[data-label="Payment"]) > td[data-label="Payment"] { justify-content: flex-end; }
+  main tbody tr:has(> td[data-label="Payment"]) > td[data-label="Status"] select { width: 100%; }
+}
