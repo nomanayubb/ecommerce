@@ -63,7 +63,7 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
           {stores.length > 1 && (
             <label className="mt-3 block text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted">Settings changes apply to
-              <select value={scope} onChange={(e) => { const v = e.target.value === "all" ? "all" : "this"; setScope(v); setScopeState(v); }} className={`mt-1 w-full rounded border bg-card px-2 py-1.5 text-sm normal-case tracking-normal ${scope === "all" ? "border-accent text-accent" : "border-line text-fg"}`}>
+              <select value={scope} onChange={(e) => { const v = e.target.value === "all" ? "all" : "this"; setScope(v); setScopeState(v); if (v === "all") router.push("/all-orders"); }} className={`mt-1 w-full rounded border bg-card px-2 py-1.5 text-sm normal-case tracking-normal ${scope === "all" ? "border-accent text-accent" : "border-line text-fg"}`}>
                 <option value="this">This store only</option>
                 <option value="all">All stores</option>
               </select>

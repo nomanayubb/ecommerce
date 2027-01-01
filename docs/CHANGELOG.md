@@ -941,3 +941,6 @@ Newest at the bottom. One entry per task. State what was verified and what was n
 
 ## 2027-01-01 Admin sign-in 'Failed to fetch'
 - Cause: a dev `apps/admin/.env.local` (localhost:4000) on the server since October overrides `.env.production` at build. Moved to `/root/admin.env.local.backup`, admin rebuilt; the build now holds api.averixa.pk only, login API answers 401 to a fake account.
+
+## 2027-01-01 'All stores' opens the combined orders at once
+- Choosing All stores in the side bar now goes straight to every shop's orders (`Shell.tsx`). Type-checks; not opened signed in.
